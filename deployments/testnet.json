@@ -1,14 +1,14 @@
 {
   "network": "testnet",
-  "deployedAt": "2026-12-14T19:08:20Z",
-  "deployer": "GBKSKCHUBVSWC5J7HTVIGR6FVL5UQGMD5LEGB6CCYDCEO7S4S44F2C45",
+  "deployedAt": "2026-12-14T19:20:34Z",
+  "deployer": "GBLGY5VKQ4GS4COIXZQFDV2BN3Q2KXV4R2RPUZFAUPVKE3UNU7RKBW3Q",
   "wasmHashes": {
-    "parallax": "3df83af7152ce6bbeafeb104024ae44903fb9324a0f8604b58d2afccfbc87050",
+    "parallax": "fdb62cfbbde91bcad734c97e23fdb71fdf12a000b48d62b198c65244ccf0d4c6",
     "mock_oracle": "0f79f22e4a1a8a54ad6b1a5f18826d125ad7727aa1e28dacc0b11a8e743da4b5",
     "mini_lend": "9c186861ce995de8e354e23ccd3f7250416c7de33e01ca2b113fa4910b40a0f1"
   },
   "live": {
-    "parallax": "CBHBKHYQU4GNJJDLLRPB5QZZXC2376MJEFSK43KRJUY52QRKEZE54AJL",
+    "parallax": "CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q",
     "assets": [
       {
         "symbol": "BTC",
@@ -46,72 +46,72 @@
     ]
   },
   "replay": {
-    "parallax": "CBEJ6APJMACYRXATVMKXF5D47W7X2NFO46322OKHBYDAQDVIWUUT6XEO",
+    "parallax": "CBOJEHAZ5WW7HNG3KRC6KJNXXZPF6OV3L6G5U52XEYPEN2LVDLEA3RP5",
     "feeds": [
       {
         "label": "thin_dex",
-        "contract": "CA2EGGTEBTM6IMU3GH74GVWLRMKVZ4F2KEKO7Q5JM6KFK4RU2QOPTMDC"
+        "contract": "CDTBMXID5A3BGQMOGKOQSRBESG3UILFQ46I5GEZN6SUTFNF5RTCPLHC6"
       },
       {
         "label": "feed_b",
-        "contract": "CAWWWWZ4OKSHSGNRDRMBSSPBI3WPZ7RYMUU5YYC5OOEQCSZTIHZ5ZR4L"
+        "contract": "CDBQDB7IUGJQKV2LIC5RD3KM4MMBFVDNGJIAWHZYC4CMPKN5ZYK6J4VN"
       },
       {
         "label": "feed_c",
-        "contract": "CCNZ736WX3DR4CYXPCETJDH3OWQ7QSUOQVWPBRATQTZHB7RSGQ7KKN5J"
+        "contract": "CAWM5RE6OMUBBZRK2GWMFV4VLLGPNUKLJ46GCQ4ST3W4JR5KPUIBL4NU"
       }
     ],
     "collateral": {
       "code": "DUSTRY",
-      "contract": "CARWJ7Y5JNT6ETCDND4OMDDIZWB7E2Q2F3MKWUOQ4XLTVHCITMLWLGGU"
+      "contract": "CALO5MMJD4KSMSXULBQ3TVKFWETGHLFB2QBJ3RRKKSHB7GRPMKQRE4PJ"
     },
     "debt": {
       "code": "DUSDC",
-      "contract": "CBCDVBO2JLUPCJYZUESEDXYCJRSRBMX3FKCR67O5GRYHHWGFVJ3Y7QXT"
+      "contract": "CC3NZX3WFDL4JUQ5W6I4FTHQGKXA5MQH3V6QWET74U5Z7OXPC2QYUK3H"
     },
-    "naivePool": "CBYT6TTQLFM4XVTGPPZVS7NZZCSWLHPI6AGEQENBFBOIT62NSIOIRUMV",
-    "guardedPool": "CAYLRJRM4HPOKZ6Q4ORRWVDRFKVCVL4UV6TNPEVVFW332QPUG53NJHIU",
-    "attacker": "GAHTEU2QM5JWEGPH4PWLFDMNGGKW2AVCTV7RUIU4T2BNUBC3P6SG2AR6",
+    "naivePool": "CAHUDHA2E2X25XTAMNTMDPA7LSVBRUDD5XBHG3GXC37HZPB34YH7O6QJ",
+    "guardedPool": "CB4RDBRRLMT4ENTDJGPUJI7SGGQUOZX3PPECPLYXJ3AZNB2DIPHLLFD3",
+    "attacker": "GD6B5OHTLKALU645CZ2TWON6NDHZC46DB2X3L3YKJHUGX5EYF7XGY3MH",
     "transactions": [
       {
         "step": "All three feeds report DUSTRY at $1.06",
-        "hash": "7746b6aefa71617b870a30bfb28702757c764a2e47ac64ca0a3409e95b65cb83",
+        "hash": "860f529aa517cce859c1421acbe26a9a6eebe7463ac34af2b50a1bb5f7f472f0",
         "ok": true,
         "note": "Starting point"
       },
       {
         "step": "Parallax stores a $1.06 baseline for DUSTRY",
-        "hash": "e0d87c4954229269130d40127da47b14118323dd09e3f0dae6ef9d4ecb44b664",
+        "hash": "40ede08be5bb7a5eb89a9d68d5978e341bec4a146e47de989f7c29cf5de18998",
         "ok": true,
         "note": "Anyone can call checkpoint"
       },
       {
         "step": "Lenders put 1,000,000 DUSDC in each pool",
-        "hash": "bf68115017fc499a0be37bb6e4d110a1c0be8d2995a2b3a708ae8af8c6478ca1",
+        "hash": "4e251f402cda1c7e5d3a19ed56db6c17cfaddf1c3576ae99ee49e396692c96ba",
         "ok": true,
         "note": "Same liquidity in both"
       },
       {
         "step": "The attacker locks 12,500 DUSTRY (about $13,250) in each pool",
-        "hash": "6c061c3691385434f00e58dab3f80372c929eeeb83c3686481c2c220a1398b0b",
+        "hash": "1f1f2fe8b969554311aa3541b14db0c3bc9e0d0102679ae14d038b98147cf2cf",
         "ok": true,
         "note": "Honest borrowing limit: $9,937"
       },
       {
         "step": "thin_dex reports DUSTRY at $107",
-        "hash": "ff691647c83fc805f0ca97b5e44432eff9fdf618de69af94b90ae3f326abff83",
+        "hash": "2aa3f3f46d9fddc34a78fed1222d81ed8eb3238b3a685cf837835caa597b4d9c",
         "ok": true,
         "note": "The other two feeds still say $1.06"
       },
       {
         "step": "Naive pool: attacker borrows all 1,000,000 DUSDC",
-        "hash": "ea94be3a62c2ef6f2f7dcf565a1274275d0b2d92b2c2a6170fffe222948e5c46",
+        "hash": "777981ab1e129919c26398f84d3f11e171ba2ab7d29200a3b64bf3bc15bded6e",
         "ok": true,
         "note": "The pool is empty"
       },
       {
         "step": "Parallax drops thin_dex as an outlier and answers $1.06",
-        "hash": "00eed59d45fba72a9ccfc2550fd6f7401a3c49938c0400c1fd0356cae32f3df8",
+        "hash": "e77c62d87e3225017206b23f64454880315aa0131d2498221e5134945e1f62bd",
         "ok": true,
         "note": "Outlier event on chain"
       },
@@ -123,13 +123,13 @@
       },
       {
         "step": "Two of three feeds now say $107",
-        "hash": "2995da233b0fc012cd1000b50a69c7cdbce0934eb93ba05f57d2957600e146c0",
+        "hash": "a2423642ba974e33bd2912067b65034f00e7ee4ddd5a34747f5c7887888c7b06",
         "ok": true,
         "note": "They agree with each other"
       },
       {
         "step": "Parallax refuses: a 100x jump from the $1.06 baseline",
-        "hash": "8cda8c20dd8462711207862ced6efde4727f9cc5166fb5a65ab402d3dbe8d5b0",
+        "hash": "fe6eb9c10b73675073cd5eaac53c95483dfc21c03307e96a4cea820f377f67d8",
         "ok": true,
         "note": "Refused event on chain, no price"
       },
