@@ -155,7 +155,37 @@ Actions run summary lists the same contracts and links each replay transaction
 on stellar.expert. The docs page in the app shows them too.
 
 <!-- deployment:start -->
-_Filled in after the first testnet deploy._
+Deployed 2026-12-14 from a throwaway key by the **Deploy to testnet** workflow.
+
+| Contract | Address |
+|---|---|
+| Parallax, live feeds (BTC, ETH, XLM, and XLM by token) | [`CBHBKHYQU4GNJJDLLRPB5QZZXC2376MJEFSK43KRJUY52QRKEZE54AJL`](https://stellar.expert/explorer/testnet/contract/CBHBKHYQU4GNJJDLLRPB5QZZXC2376MJEFSK43KRJUY52QRKEZE54AJL) |
+| Parallax, attack replay | [`CBEJ6APJMACYRXATVMKXF5D47W7X2NFO46322OKHBYDAQDVIWUUT6XEO`](https://stellar.expert/explorer/testnet/contract/CBEJ6APJMACYRXATVMKXF5D47W7X2NFO46322OKHBYDAQDVIWUUT6XEO) |
+| Pool A, one feed (`mini-lend`) | [`CBYT6TTQLFM4XVTGPPZVS7NZZCSWLHPI6AGEQENBFBOIT62NSIOIRUMV`](https://stellar.expert/explorer/testnet/contract/CBYT6TTQLFM4XVTGPPZVS7NZZCSWLHPI6AGEQENBFBOIT62NSIOIRUMV) |
+| Pool B, on Parallax (`mini-lend`) | [`CAYLRJRM4HPOKZ6Q4ORRWVDRFKVCVL4UV6TNPEVVFW332QPUG53NJHIU`](https://stellar.expert/explorer/testnet/contract/CAYLRJRM4HPOKZ6Q4ORRWVDRFKVCVL4UV6TNPEVVFW332QPUG53NJHIU) |
+| Demo feed `thin_dex` (`mock-oracle`) | [`CA2EGGTEBTM6IMU3GH74GVWLRMKVZ4F2KEKO7Q5JM6KFK4RU2QOPTMDC`](https://stellar.expert/explorer/testnet/contract/CA2EGGTEBTM6IMU3GH74GVWLRMKVZ4F2KEKO7Q5JM6KFK4RU2QOPTMDC) |
+| Demo feed `feed_b` (`mock-oracle`) | [`CAWWWWZ4OKSHSGNRDRMBSSPBI3WPZ7RYMUU5YYC5OOEQCSZTIHZ5ZR4L`](https://stellar.expert/explorer/testnet/contract/CAWWWWZ4OKSHSGNRDRMBSSPBI3WPZ7RYMUU5YYC5OOEQCSZTIHZ5ZR4L) |
+| Demo feed `feed_c` (`mock-oracle`) | [`CCNZ736WX3DR4CYXPCETJDH3OWQ7QSUOQVWPBRATQTZHB7RSGQ7KKN5J`](https://stellar.expert/explorer/testnet/contract/CCNZ736WX3DR4CYXPCETJDH3OWQ7QSUOQVWPBRATQTZHB7RSGQ7KKN5J) |
+| Demo token DUSTRY | [`CARWJ7Y5JNT6ETCDND4OMDDIZWB7E2Q2F3MKWUOQ4XLTVHCITMLWLGGU`](https://stellar.expert/explorer/testnet/contract/CARWJ7Y5JNT6ETCDND4OMDDIZWB7E2Q2F3MKWUOQ4XLTVHCITMLWLGGU) |
+| Demo token DUSDC | [`CBCDVBO2JLUPCJYZUESEDXYCJRSRBMX3FKCR67O5GRYHHWGFVJ3Y7QXT`](https://stellar.expert/explorer/testnet/contract/CBCDVBO2JLUPCJYZUESEDXYCJRSRBMX3FKCR67O5GRYHHWGFVJ3Y7QXT) |
+
+Wasm hashes: `parallax` `3df83af7152c…`, `mock_oracle` `0f79f22e4a1a…`, `mini_lend` `9c186861ce99…`.
+
+### Attack replay transactions
+
+| Step | Result |
+|---|---|
+| All three feeds report DUSTRY at $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/7746b6aefa71617b870a30bfb28702757c764a2e47ac64ca0a3409e95b65cb83) |
+| Parallax stores a $1.06 baseline for DUSTRY | [tx](https://stellar.expert/explorer/testnet/tx/e0d87c4954229269130d40127da47b14118323dd09e3f0dae6ef9d4ecb44b664) |
+| Lenders put 1,000,000 DUSDC in each pool | [tx](https://stellar.expert/explorer/testnet/tx/bf68115017fc499a0be37bb6e4d110a1c0be8d2995a2b3a708ae8af8c6478ca1) |
+| The attacker locks 12,500 DUSTRY (about $13,250) in each pool | [tx](https://stellar.expert/explorer/testnet/tx/6c061c3691385434f00e58dab3f80372c929eeeb83c3686481c2c220a1398b0b) |
+| thin_dex reports DUSTRY at $107 | [tx](https://stellar.expert/explorer/testnet/tx/ff691647c83fc805f0ca97b5e44432eff9fdf618de69af94b90ae3f326abff83) |
+| Naive pool: attacker borrows all 1,000,000 DUSDC | [tx](https://stellar.expert/explorer/testnet/tx/ea94be3a62c2ef6f2f7dcf565a1274275d0b2d92b2c2a6170fffe222948e5c46) |
+| Parallax drops thin_dex as an outlier and answers $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/00eed59d45fba72a9ccfc2550fd6f7401a3c49938c0400c1fd0356cae32f3df8) |
+| Guarded pool: the same borrow is refused | InsufficientCollateral (refused in simulation, no transaction) |
+| Two of three feeds now say $107 | [tx](https://stellar.expert/explorer/testnet/tx/2995da233b0fc012cd1000b50a69c7cdbce0934eb93ba05f57d2957600e146c0) |
+| Parallax refuses: a 100x jump from the $1.06 baseline | [tx](https://stellar.expert/explorer/testnet/tx/8cda8c20dd8462711207862ced6efde4727f9cc5166fb5a65ab402d3dbe8d5b0) |
+| Guarded pool pauses borrowing | Error 1: OraclePriceUnavailable (no transaction) |
 <!-- deployment:end -->
 
 ## Use it from a pool

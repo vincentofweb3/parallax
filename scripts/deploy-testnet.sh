@@ -115,7 +115,12 @@ say "Taking a first baseline for each live asset"
 jq -c '.live.assets[]' "$OUT" | while read -r a; do
   t="$(jq -r .symbol <<<"$a")"; addr="$(jq -r '.address // ""' <<<"$a")"
   if [ -n "$addr" ]; then asset="$(asset_stellar "$addr")"; else asset="$(asset_other "$t")"; fi
-  try_invoke "checkpoint-$t${addr:+-$addr}" "$LIVE" "$DEPLOYER" checkpoint --asset "$asset" >/dev/null || true
+  label="$t${addr:+ (token)}"
+  if try_invoke "checkpoint-$t${addr:+-$addr}" "$LIVE" "$DEPLOYER" checkpoint --asset "$asset" >/dev/null; then
+    say "Baseline stored for $label"
+  else
+    warn "No baseline for $label yet: the sources don't agree or aren't fresh right now (see logs)"
+  fi
 done
 
 "$ROOT/scripts/replay-testnet.sh"

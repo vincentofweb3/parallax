@@ -15,16 +15,23 @@ permissions:
 jobs:
   keep:
     runs-on: ubuntu-latest
-    if: hashFiles('deployments/testnet.json') != ''
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Look for a deployment
+        id: deployed
+        run: |
+          if [ -f deployments/testnet.json ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "Nothing deployed yet, skipping."; fi
+      - if: steps.deployed.outputs.yes == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build -w packages/parallax-js && npm run build -w services/keeper
+      - if: steps.deployed.outputs.yes == 'true'
+        run: npm ci
+      - if: steps.deployed.outputs.yes == 'true'
+        run: npm run build -w packages/parallax-js && npm run build -w services/keeper
       - name: One keeper pass
+        if: steps.deployed.outputs.yes == 'true'
         env:
           KEEPER_FRIENDBOT: "1"
         run: npm run once -w services/keeper
