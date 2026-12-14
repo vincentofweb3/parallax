@@ -1,0 +1,144 @@
+{
+  "network": "testnet",
+  "deployedAt": "2026-12-14T19:08:20Z",
+  "deployer": "GBKSKCHUBVSWC5J7HTVIGR6FVL5UQGMD5LEGB6CCYDCEO7S4S44F2C45",
+  "wasmHashes": {
+    "parallax": "3df83af7152ce6bbeafeb104024ae44903fb9324a0f8604b58d2afccfbc87050",
+    "mock_oracle": "0f79f22e4a1a8a54ad6b1a5f18826d125ad7727aa1e28dacc0b11a8e743da4b5",
+    "mini_lend": "9c186861ce995de8e354e23ccd3f7250416c7de33e01ca2b113fa4910b40a0f1"
+  },
+  "live": {
+    "parallax": "CBHBKHYQU4GNJJDLLRPB5QZZXC2376MJEFSK43KRJUY52QRKEZE54AJL",
+    "assets": [
+      {
+        "symbol": "BTC",
+        "address": null,
+        "sources": [
+          "reflector",
+          "redstone",
+          "chainlink"
+        ]
+      },
+      {
+        "symbol": "ETH",
+        "address": null,
+        "sources": [
+          "reflector",
+          "redstone"
+        ]
+      },
+      {
+        "symbol": "XLM",
+        "address": null,
+        "sources": [
+          "reflector",
+          "redstone"
+        ]
+      },
+      {
+        "symbol": "XLM",
+        "address": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "sources": [
+          "reflector",
+          "redstone"
+        ]
+      }
+    ]
+  },
+  "replay": {
+    "parallax": "CBEJ6APJMACYRXATVMKXF5D47W7X2NFO46322OKHBYDAQDVIWUUT6XEO",
+    "feeds": [
+      {
+        "label": "thin_dex",
+        "contract": "CA2EGGTEBTM6IMU3GH74GVWLRMKVZ4F2KEKO7Q5JM6KFK4RU2QOPTMDC"
+      },
+      {
+        "label": "feed_b",
+        "contract": "CAWWWWZ4OKSHSGNRDRMBSSPBI3WPZ7RYMUU5YYC5OOEQCSZTIHZ5ZR4L"
+      },
+      {
+        "label": "feed_c",
+        "contract": "CCNZ736WX3DR4CYXPCETJDH3OWQ7QSUOQVWPBRATQTZHB7RSGQ7KKN5J"
+      }
+    ],
+    "collateral": {
+      "code": "DUSTRY",
+      "contract": "CARWJ7Y5JNT6ETCDND4OMDDIZWB7E2Q2F3MKWUOQ4XLTVHCITMLWLGGU"
+    },
+    "debt": {
+      "code": "DUSDC",
+      "contract": "CBCDVBO2JLUPCJYZUESEDXYCJRSRBMX3FKCR67O5GRYHHWGFVJ3Y7QXT"
+    },
+    "naivePool": "CBYT6TTQLFM4XVTGPPZVS7NZZCSWLHPI6AGEQENBFBOIT62NSIOIRUMV",
+    "guardedPool": "CAYLRJRM4HPOKZ6Q4ORRWVDRFKVCVL4UV6TNPEVVFW332QPUG53NJHIU",
+    "attacker": "GAHTEU2QM5JWEGPH4PWLFDMNGGKW2AVCTV7RUIU4T2BNUBC3P6SG2AR6",
+    "transactions": [
+      {
+        "step": "All three feeds report DUSTRY at $1.06",
+        "hash": "7746b6aefa71617b870a30bfb28702757c764a2e47ac64ca0a3409e95b65cb83",
+        "ok": true,
+        "note": "Starting point"
+      },
+      {
+        "step": "Parallax stores a $1.06 baseline for DUSTRY",
+        "hash": "e0d87c4954229269130d40127da47b14118323dd09e3f0dae6ef9d4ecb44b664",
+        "ok": true,
+        "note": "Anyone can call checkpoint"
+      },
+      {
+        "step": "Lenders put 1,000,000 DUSDC in each pool",
+        "hash": "bf68115017fc499a0be37bb6e4d110a1c0be8d2995a2b3a708ae8af8c6478ca1",
+        "ok": true,
+        "note": "Same liquidity in both"
+      },
+      {
+        "step": "The attacker locks 12,500 DUSTRY (about $13,250) in each pool",
+        "hash": "6c061c3691385434f00e58dab3f80372c929eeeb83c3686481c2c220a1398b0b",
+        "ok": true,
+        "note": "Honest borrowing limit: $9,937"
+      },
+      {
+        "step": "thin_dex reports DUSTRY at $107",
+        "hash": "ff691647c83fc805f0ca97b5e44432eff9fdf618de69af94b90ae3f326abff83",
+        "ok": true,
+        "note": "The other two feeds still say $1.06"
+      },
+      {
+        "step": "Naive pool: attacker borrows all 1,000,000 DUSDC",
+        "hash": "ea94be3a62c2ef6f2f7dcf565a1274275d0b2d92b2c2a6170fffe222948e5c46",
+        "ok": true,
+        "note": "The pool is empty"
+      },
+      {
+        "step": "Parallax drops thin_dex as an outlier and answers $1.06",
+        "hash": "00eed59d45fba72a9ccfc2550fd6f7401a3c49938c0400c1fd0356cae32f3df8",
+        "ok": true,
+        "note": "Outlier event on chain"
+      },
+      {
+        "step": "Guarded pool: the same borrow is refused",
+        "hash": "",
+        "ok": false,
+        "note": "InsufficientCollateral (refused in simulation, no transaction)"
+      },
+      {
+        "step": "Two of three feeds now say $107",
+        "hash": "2995da233b0fc012cd1000b50a69c7cdbce0934eb93ba05f57d2957600e146c0",
+        "ok": true,
+        "note": "They agree with each other"
+      },
+      {
+        "step": "Parallax refuses: a 100x jump from the $1.06 baseline",
+        "hash": "8cda8c20dd8462711207862ced6efde4727f9cc5166fb5a65ab402d3dbe8d5b0",
+        "ok": true,
+        "note": "Refused event on chain, no price"
+      },
+      {
+        "step": "Guarded pool pauses borrowing",
+        "hash": "",
+        "ok": false,
+        "note": "Error 1: OraclePriceUnavailable (no transaction)"
+      }
+    ]
+  }
+}
