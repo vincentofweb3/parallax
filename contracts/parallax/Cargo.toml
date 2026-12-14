@@ -1,0 +1,23 @@
+[package]
+name = "parallax"
+description = "A SEP-40 price guard for Stellar lending: median of independent oracles, or no price at all."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+testutils = ["soroban-sdk/testutils"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+mock-oracle = { path = "../mock-oracle", features = ["testutils"] }
+mini-lend = { path = "../mini-lend", features = ["testutils"] }

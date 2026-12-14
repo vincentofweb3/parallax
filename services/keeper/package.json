@@ -1,0 +1,27 @@
+{
+  "name": "@parallax-oracle/keeper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keeps Parallax baselines fresh, records its events and serves a small status API.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "parallax-keeper": "dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "once": "node dist/main.js --once",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@parallax-oracle/client": "0.1.0",
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

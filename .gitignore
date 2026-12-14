@@ -1,0 +1,26 @@
+# Rust
+target/
+wasm/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data
+deployments/logs/
+services/keeper/data/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

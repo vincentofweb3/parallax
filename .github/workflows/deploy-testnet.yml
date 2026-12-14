@@ -1,0 +1,59 @@
+name: Deploy to testnet
+
+# Run by hand from the Actions tab. Creates a throwaway testnet key with
+# Friendbot, deploys every contract, replays the February 2026 attack and
+# commits the resulting addresses and transaction hashes.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-testnet
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        uses: stellar/stellar-cli@v30.0.1
+      - name: Deploy and replay
+        run: ./scripts/deploy-testnet.sh
+      - name: Summary
+        run: |
+          {
+            echo "## Parallax on testnet"
+            echo
+            echo "| Contract | Address |"
+            echo "|---|---|"
+            jq -r '"| Parallax (live feeds) | `\(.live.parallax)` |",
+                   "| Parallax (attack replay) | `\(.replay.parallax)` |",
+                   "| Naive pool | `\(.replay.naivePool)` |",
+                   "| Guarded pool | `\(.replay.guardedPool)` |"' deployments/testnet.json
+            echo
+            echo "### Attack replay"
+            echo
+            jq -r '.replay.transactions[] | "- \(.step): \(.note) \(if .hash != "" then "[tx](https://stellar.expert/explorer/testnet/tx/\(.hash))" else "" end)"' deployments/testnet.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployment-logs
+          path: deployments/logs/
+      - name: Commit the deployment record
+        env:
+          COMMIT_NAME: ${{ github.actor }}
+          COMMIT_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+        run: |
+          git config user.name "$COMMIT_NAME"
+          git config user.email "$COMMIT_EMAIL"
+          git add deployments/testnet.json
+          git commit -m "Record testnet deployment" || echo "No changes"
+          git push

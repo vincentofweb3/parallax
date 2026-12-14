@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parallax · The price guard for Stellar lending</title>
+    <meta name="description" content="Parallax reads several independent price oracles, takes the median, and refuses to answer when they disagree or go stale. A drop-in SEP-40 oracle for Stellar lending pools." />
+    <meta name="theme-color" content="#06070B" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F6F7FB" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // Apply the saved or system theme before first paint, so there is no flash.
+      (function () {
+        try {
+          var saved = localStorage.getItem("parallax-theme");
+          var theme = saved === "light" || saved === "dark" ? saved
+            : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+          document.documentElement.dataset.theme = theme;
+        } catch (e) { document.documentElement.dataset.theme = "dark"; }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Parallax needs JavaScript to read prices from Stellar.</noscript>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

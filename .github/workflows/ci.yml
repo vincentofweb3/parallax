@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Contracts (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test (includes the February attack replay)
+        run: cargo test --workspace
+      - name: Install Stellar CLI
+        uses: stellar/stellar-cli@v30.0.1
+      - name: Build wasm
+        run: stellar contract build --out-dir wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm
+          path: wasm/*.wasm
+
+  typescript:
+    name: Client, keeper and app (TypeScript)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w packages/parallax-js
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build -w services/keeper
+      - run: npm run build -w app

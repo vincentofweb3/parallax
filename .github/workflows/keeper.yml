@@ -1,0 +1,30 @@
+name: Keeper
+
+# Refresh Parallax baselines on testnet every 15 minutes, with a fresh
+# Friendbot-funded key each run. `checkpoint` is permissionless and
+# rate-limited on chain, so this needs no secrets.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    if: hashFiles('deployments/testnet.json') != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w packages/parallax-js && npm run build -w services/keeper
+      - name: One keeper pass
+        env:
+          KEEPER_FRIENDBOT: "1"
+        run: npm run once -w services/keeper

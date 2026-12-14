@@ -1,0 +1,23 @@
+{
+  "name": "parallax-monorepo",
+  "private": true,
+  "description": "Parallax: a SEP-40 price guard for Stellar lending, with its client, keeper and web app.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/parallax-js",
+    "services/keeper",
+    "app"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev -w app",
+    "keeper": "npm run start -w services/keeper",
+    "contracts:test": "cargo test --workspace",
+    "contracts:build": "stellar contract build --out-dir wasm"
+  }
+}
