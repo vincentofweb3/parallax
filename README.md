@@ -166,32 +166,32 @@ Deployed 2026-12-14 from a throwaway key by the **Deploy to testnet** workflow.
 
 | Contract | Address |
 |---|---|
-| Parallax, live feeds (BTC, ETH, XLM, and XLM by token) | [`CBHBKHYQU4GNJJDLLRPB5QZZXC2376MJEFSK43KRJUY52QRKEZE54AJL`](https://stellar.expert/explorer/testnet/contract/CBHBKHYQU4GNJJDLLRPB5QZZXC2376MJEFSK43KRJUY52QRKEZE54AJL) |
-| Parallax, attack replay | [`CBEJ6APJMACYRXATVMKXF5D47W7X2NFO46322OKHBYDAQDVIWUUT6XEO`](https://stellar.expert/explorer/testnet/contract/CBEJ6APJMACYRXATVMKXF5D47W7X2NFO46322OKHBYDAQDVIWUUT6XEO) |
-| Pool A, one feed (`mini-lend`) | [`CBYT6TTQLFM4XVTGPPZVS7NZZCSWLHPI6AGEQENBFBOIT62NSIOIRUMV`](https://stellar.expert/explorer/testnet/contract/CBYT6TTQLFM4XVTGPPZVS7NZZCSWLHPI6AGEQENBFBOIT62NSIOIRUMV) |
-| Pool B, on Parallax (`mini-lend`) | [`CAYLRJRM4HPOKZ6Q4ORRWVDRFKVCVL4UV6TNPEVVFW332QPUG53NJHIU`](https://stellar.expert/explorer/testnet/contract/CAYLRJRM4HPOKZ6Q4ORRWVDRFKVCVL4UV6TNPEVVFW332QPUG53NJHIU) |
-| Demo feed `thin_dex` (`mock-oracle`) | [`CA2EGGTEBTM6IMU3GH74GVWLRMKVZ4F2KEKO7Q5JM6KFK4RU2QOPTMDC`](https://stellar.expert/explorer/testnet/contract/CA2EGGTEBTM6IMU3GH74GVWLRMKVZ4F2KEKO7Q5JM6KFK4RU2QOPTMDC) |
-| Demo feed `feed_b` (`mock-oracle`) | [`CAWWWWZ4OKSHSGNRDRMBSSPBI3WPZ7RYMUU5YYC5OOEQCSZTIHZ5ZR4L`](https://stellar.expert/explorer/testnet/contract/CAWWWWZ4OKSHSGNRDRMBSSPBI3WPZ7RYMUU5YYC5OOEQCSZTIHZ5ZR4L) |
-| Demo feed `feed_c` (`mock-oracle`) | [`CCNZ736WX3DR4CYXPCETJDH3OWQ7QSUOQVWPBRATQTZHB7RSGQ7KKN5J`](https://stellar.expert/explorer/testnet/contract/CCNZ736WX3DR4CYXPCETJDH3OWQ7QSUOQVWPBRATQTZHB7RSGQ7KKN5J) |
-| Demo token DUSTRY | [`CARWJ7Y5JNT6ETCDND4OMDDIZWB7E2Q2F3MKWUOQ4XLTVHCITMLWLGGU`](https://stellar.expert/explorer/testnet/contract/CARWJ7Y5JNT6ETCDND4OMDDIZWB7E2Q2F3MKWUOQ4XLTVHCITMLWLGGU) |
-| Demo token DUSDC | [`CBCDVBO2JLUPCJYZUESEDXYCJRSRBMX3FKCR67O5GRYHHWGFVJ3Y7QXT`](https://stellar.expert/explorer/testnet/contract/CBCDVBO2JLUPCJYZUESEDXYCJRSRBMX3FKCR67O5GRYHHWGFVJ3Y7QXT) |
+| Parallax, live feeds (BTC, ETH, XLM, and XLM by token) | [`CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q`](https://stellar.expert/explorer/testnet/contract/CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q) |
+| Parallax, attack replay | [`CBOJEHAZ5WW7HNG3KRC6KJNXXZPF6OV3L6G5U52XEYPEN2LVDLEA3RP5`](https://stellar.expert/explorer/testnet/contract/CBOJEHAZ5WW7HNG3KRC6KJNXXZPF6OV3L6G5U52XEYPEN2LVDLEA3RP5) |
+| Pool A, one feed (`mini-lend`) | [`CAHUDHA2E2X25XTAMNTMDPA7LSVBRUDD5XBHG3GXC37HZPB34YH7O6QJ`](https://stellar.expert/explorer/testnet/contract/CAHUDHA2E2X25XTAMNTMDPA7LSVBRUDD5XBHG3GXC37HZPB34YH7O6QJ) |
+| Pool B, on Parallax (`mini-lend`) | [`CB4RDBRRLMT4ENTDJGPUJI7SGGQUOZX3PPECPLYXJ3AZNB2DIPHLLFD3`](https://stellar.expert/explorer/testnet/contract/CB4RDBRRLMT4ENTDJGPUJI7SGGQUOZX3PPECPLYXJ3AZNB2DIPHLLFD3) |
+| Demo feed `thin_dex` (`mock-oracle`) | [`CDTBMXID5A3BGQMOGKOQSRBESG3UILFQ46I5GEZN6SUTFNF5RTCPLHC6`](https://stellar.expert/explorer/testnet/contract/CDTBMXID5A3BGQMOGKOQSRBESG3UILFQ46I5GEZN6SUTFNF5RTCPLHC6) |
+| Demo feed `feed_b` (`mock-oracle`) | [`CDBQDB7IUGJQKV2LIC5RD3KM4MMBFVDNGJIAWHZYC4CMPKN5ZYK6J4VN`](https://stellar.expert/explorer/testnet/contract/CDBQDB7IUGJQKV2LIC5RD3KM4MMBFVDNGJIAWHZYC4CMPKN5ZYK6J4VN) |
+| Demo feed `feed_c` (`mock-oracle`) | [`CAWM5RE6OMUBBZRK2GWMFV4VLLGPNUKLJ46GCQ4ST3W4JR5KPUIBL4NU`](https://stellar.expert/explorer/testnet/contract/CAWM5RE6OMUBBZRK2GWMFV4VLLGPNUKLJ46GCQ4ST3W4JR5KPUIBL4NU) |
+| Demo token DUSTRY | [`CALO5MMJD4KSMSXULBQ3TVKFWETGHLFB2QBJ3RRKKSHB7GRPMKQRE4PJ`](https://stellar.expert/explorer/testnet/contract/CALO5MMJD4KSMSXULBQ3TVKFWETGHLFB2QBJ3RRKKSHB7GRPMKQRE4PJ) |
+| Demo token DUSDC | [`CC3NZX3WFDL4JUQ5W6I4FTHQGKXA5MQH3V6QWET74U5Z7OXPC2QYUK3H`](https://stellar.expert/explorer/testnet/contract/CC3NZX3WFDL4JUQ5W6I4FTHQGKXA5MQH3V6QWET74U5Z7OXPC2QYUK3H) |
 
-Wasm hashes: `parallax` `3df83af7152c…`, `mock_oracle` `0f79f22e4a1a…`, `mini_lend` `9c186861ce99…`.
+Wasm hashes: `parallax` `fdb62cfbbde9…`, `mock_oracle` `0f79f22e4a1a…`, `mini_lend` `9c186861ce99…`.
 
 ### Attack replay transactions
 
 | Step | Result |
 |---|---|
-| All three feeds report DUSTRY at $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/7746b6aefa71617b870a30bfb28702757c764a2e47ac64ca0a3409e95b65cb83) |
-| Parallax stores a $1.06 baseline for DUSTRY | [tx](https://stellar.expert/explorer/testnet/tx/e0d87c4954229269130d40127da47b14118323dd09e3f0dae6ef9d4ecb44b664) |
-| Lenders put 1,000,000 DUSDC in each pool | [tx](https://stellar.expert/explorer/testnet/tx/bf68115017fc499a0be37bb6e4d110a1c0be8d2995a2b3a708ae8af8c6478ca1) |
-| The attacker locks 12,500 DUSTRY (about $13,250) in each pool | [tx](https://stellar.expert/explorer/testnet/tx/6c061c3691385434f00e58dab3f80372c929eeeb83c3686481c2c220a1398b0b) |
-| thin_dex reports DUSTRY at $107 | [tx](https://stellar.expert/explorer/testnet/tx/ff691647c83fc805f0ca97b5e44432eff9fdf618de69af94b90ae3f326abff83) |
-| Naive pool: attacker borrows all 1,000,000 DUSDC | [tx](https://stellar.expert/explorer/testnet/tx/ea94be3a62c2ef6f2f7dcf565a1274275d0b2d92b2c2a6170fffe222948e5c46) |
-| Parallax drops thin_dex as an outlier and answers $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/00eed59d45fba72a9ccfc2550fd6f7401a3c49938c0400c1fd0356cae32f3df8) |
+| All three feeds report DUSTRY at $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/860f529aa517cce859c1421acbe26a9a6eebe7463ac34af2b50a1bb5f7f472f0) |
+| Parallax stores a $1.06 baseline for DUSTRY | [tx](https://stellar.expert/explorer/testnet/tx/40ede08be5bb7a5eb89a9d68d5978e341bec4a146e47de989f7c29cf5de18998) |
+| Lenders put 1,000,000 DUSDC in each pool | [tx](https://stellar.expert/explorer/testnet/tx/4e251f402cda1c7e5d3a19ed56db6c17cfaddf1c3576ae99ee49e396692c96ba) |
+| The attacker locks 12,500 DUSTRY (about $13,250) in each pool | [tx](https://stellar.expert/explorer/testnet/tx/1f1f2fe8b969554311aa3541b14db0c3bc9e0d0102679ae14d038b98147cf2cf) |
+| thin_dex reports DUSTRY at $107 | [tx](https://stellar.expert/explorer/testnet/tx/2aa3f3f46d9fddc34a78fed1222d81ed8eb3238b3a685cf837835caa597b4d9c) |
+| Naive pool: attacker borrows all 1,000,000 DUSDC | [tx](https://stellar.expert/explorer/testnet/tx/777981ab1e129919c26398f84d3f11e171ba2ab7d29200a3b64bf3bc15bded6e) |
+| Parallax drops thin_dex as an outlier and answers $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/e77c62d87e3225017206b23f64454880315aa0131d2498221e5134945e1f62bd) |
 | Guarded pool: the same borrow is refused | InsufficientCollateral (refused in simulation, no transaction) |
-| Two of three feeds now say $107 | [tx](https://stellar.expert/explorer/testnet/tx/2995da233b0fc012cd1000b50a69c7cdbce0934eb93ba05f57d2957600e146c0) |
-| Parallax refuses: a 100x jump from the $1.06 baseline | [tx](https://stellar.expert/explorer/testnet/tx/8cda8c20dd8462711207862ced6efde4727f9cc5166fb5a65ab402d3dbe8d5b0) |
+| Two of three feeds now say $107 | [tx](https://stellar.expert/explorer/testnet/tx/a2423642ba974e33bd2912067b65034f00e7ee4ddd5a34747f5c7887888c7b06) |
+| Parallax refuses: a 100x jump from the $1.06 baseline | [tx](https://stellar.expert/explorer/testnet/tx/fe6eb9c10b73675073cd5eaac53c95483dfc21c03307e96a4cea820f377f67d8) |
 | Guarded pool pauses borrowing | Error 1: OraclePriceUnavailable (no transaction) |
 <!-- deployment:end -->
 
