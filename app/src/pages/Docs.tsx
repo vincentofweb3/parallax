@@ -199,7 +199,11 @@ export function Docs({ section }: { section: string | null }) {
                 <tr>
                   <td>Staleness</td>
                   <td className="num">{duration(c.maxAge)}</td>
-                  <td>A source's last update is older than this. That source is left out, not fatal by itself.</td>
+                  <td>
+                    A source's last update is older than this, or than the source's own limit. RedStone and Chainlink
+                    only write on a heartbeat while the price is steady, so each gets its heartbeat as its limit. A stale
+                    source is left out, not fatal by itself.
+                  </td>
                   <td className="mono small">(source: Stale)</td>
                 </tr>
                 <tr>

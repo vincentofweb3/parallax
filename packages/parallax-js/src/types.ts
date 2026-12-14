@@ -34,6 +34,12 @@ export interface Source {
   label: string;
   feed: Feed;
   decimals: number;
+  /**
+   * Longest this source may go without an update, in seconds, or 0 to use
+   * the guard's `maxAge`. Heartbeat-based push oracles need their heartbeat
+   * plus a margin here.
+   */
+  maxAge: number;
 }
 
 export enum OutlierPolicy {

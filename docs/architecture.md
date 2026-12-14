@@ -22,7 +22,7 @@
 |---|---|
 | `lib.rs` | Public interface: SEP-40 (`base`, `assets`, `decimals`, `resolution`, `lastprice`, `price`, `prices`), reports (`check`, `sources`, `config`, `baseline`), keeper (`checkpoint`), admin (`add_asset`, `propose`, `execute`, `cancel`, `pending`, `admin`, `timelock`) |
 | `feeds.rs` | One reader per oracle family. A failing source is caught and counted as unavailable, so one broken oracle can't break the guard |
-| `guard.rs` | The decision: staleness, quorum, median, outlier policy, baseline jump. Pure over the readings, so it is tested without oracles |
+| `guard.rs` | The decision: staleness (per source, falling back to the guard's `max_age`), quorum, median, outlier policy, baseline jump. Pure over the readings, so it is tested without oracles |
 | `math.rs` | Decimal scaling, median, deviation in basis points, all checked against overflow |
 | `storage.rs` | Instance storage for settings, persistent storage per asset, TTL bumps |
 | `events.rs` | `refused`, `outlier`, `baseline`, `asset_added`, `proposed`, `executed`, `cancelled` |

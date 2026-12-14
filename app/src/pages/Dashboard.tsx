@@ -53,7 +53,7 @@ function simulate(raw: RawReading[], sim: Sim, now: number, maxAge: number): Raw
     }
     // Make the last source miss its heartbeat.
     if (sim.stale && i === raw.length - 1) {
-      next = { ...next, timestamp: now - maxAge - 1_200 };
+      next = { ...next, timestamp: now - (next.maxAge || maxAge) - 1_200 };
     }
     return next;
   });
@@ -92,6 +92,8 @@ function checksFor(report: SimReport, view: AssetView, config: { maxAge: number;
           : `Over ${pct(config.maxJumpBps)} from baseline ${usd(view.baseline.price)}`;
     }
   }
+  const custom = view.raw.some((r) => (r.maxAge ?? 0) > 0);
+  const limits = custom ? `limit ${duration(config.maxAge)}, or each feed's heartbeat` : `limit ${duration(config.maxAge)}`;
   return [
     {
       name: "Quorum",
@@ -103,8 +105,8 @@ function checksFor(report: SimReport, view: AssetView, config: { maxAge: number;
       pass: true,
       detail:
         stale + broken === 0
-          ? `All fresh · limit ${duration(config.maxAge)}`
-          : `${stale + broken} source${stale + broken === 1 ? "" : "s"} left out · limit ${duration(config.maxAge)}`,
+          ? `All fresh · ${limits}`
+          : `${stale + broken} source${stale + broken === 1 ? "" : "s"} left out · ${limits}`,
     },
     {
       name: "Spread",
@@ -401,7 +403,7 @@ export function Dashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {report.readings.map((r) => {
+                      {report.readings.map((r, i) => {
                         const s = STATUS_VIEW[r.status];
                         const hasPrice = r.status !== ReadStatus.Unavailable;
                         const counted = r.status === ReadStatus.Agrees || r.status === ReadStatus.Outlier;
@@ -411,6 +413,9 @@ export function Dashboard() {
                             <td className="num">{hasPrice ? usd(r.price) : "—"}</td>
                             <td className="num" style={{ color: r.status === ReadStatus.Stale ? "var(--refused)" : undefined }}>
                               {hasPrice && r.timestamp ? age(readNow - r.timestamp) : "—"}
+                              {hasPrice && r.timestamp ? (
+                                <span className="small muted"> / {duration(view.raw[i]?.maxAge || state.config.maxAge)}</span>
+                              ) : null}
                             </td>
                             <td className="num" style={{ color: r.status === ReadStatus.Outlier ? "var(--drift)" : undefined }}>
                               {counted ? pct(r.deviationBps, 2) : "—"}

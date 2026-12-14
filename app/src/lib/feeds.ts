@@ -157,11 +157,12 @@ async function readLive(): Promise<FeedState> {
   const assets = await Promise.all(
     entries.map(async (entry): Promise<AssetView> => {
       const asset = assetFor(entry);
-      const [report, baseline] = await Promise.all([px.check(asset), px.baseline(asset)]);
+      const [report, baseline, sources] = await Promise.all([px.check(asset), px.baseline(asset), px.sources(asset)]);
       const raw: RawReading[] = report.readings.map((r) => ({
         label: r.label,
         price: r.status === ReadStatus.Unavailable ? null : r.price,
         timestamp: r.timestamp,
+        maxAge: sources.find((s) => s.label === r.label)?.maxAge ?? 0,
       }));
       const freshMedian = report.price;
       return {

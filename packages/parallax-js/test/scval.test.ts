@@ -63,11 +63,12 @@ describe("structs", () => {
 
   it("round-trips every feed type", () => {
     const sources = [
-      { label: "reflector", decimals: 14, feed: { type: "Sep40" as const, oracle: contractId, asset: otherAsset("XLM") } },
-      { label: "redstone", decimals: 8, feed: { type: "RedStone" as const, adapter: contractId, feedId: "XLM" } },
+      { label: "reflector", decimals: 14, maxAge: 0, feed: { type: "Sep40" as const, oracle: contractId, asset: otherAsset("XLM") } },
+      { label: "redstone", decimals: 8, maxAge: 21_600, feed: { type: "RedStone" as const, adapter: contractId, feedId: "XLM" } },
       {
         label: "chainlink",
         decimals: 18,
+        maxAge: 0,
         feed: { type: "Chainlink" as const, proxy: contractId, dataId: "01a0b4d920000332" + "0".repeat(48) },
       },
     ];
@@ -76,7 +77,7 @@ describe("structs", () => {
 
   it("rejects a malformed data id", () => {
     expect(() =>
-      sourceToScVal({ label: "x", decimals: 18, feed: { type: "Chainlink", proxy: contractId, dataId: "abc" } }),
+      sourceToScVal({ label: "x", decimals: 18, maxAge: 0, feed: { type: "Chainlink", proxy: contractId, dataId: "abc" } }),
     ).toThrow(/64 hex/);
   });
 

@@ -216,6 +216,7 @@ impl<'a> Fixture<'a> {
                     Asset::Other(Symbol::new(&self.env, ticker)),
                 ),
                 decimals: REFLECTOR_DEC,
+                max_age: 0,
             },
             Source {
                 label: symbol_short!("redstone"),
@@ -224,11 +225,13 @@ impl<'a> Fixture<'a> {
                     String::from_str(&self.env, ticker),
                 ),
                 decimals: 8,
+                max_age: 0,
             },
             Source {
                 label: symbol_short!("chainlink"),
                 feed: Feed::Chainlink(self.chainlink.address.clone(), self.data_id(tag)),
                 decimals: CHAINLINK_DEC,
+                max_age: 0,
             },
         ]
     }
@@ -331,6 +334,43 @@ fn ignores_a_stale_source_when_quorum_remains() {
     assert_eq!(r.readings.get(0).unwrap().status, ReadStatus::Stale);
     assert_eq!(r.sources_used, 2);
     assert_eq!(r.price, px(120_500));
+}
+
+#[test]
+fn each_source_can_have_its_own_staleness_limit() {
+    let f = Fixture::new();
+    let asset = Asset::Other(Symbol::new(&f.env, "XLM"));
+    let mut sources = f.sources("XLM", 1);
+    // Push oracles that only write on a heartbeat: RedStone every 6 hours,
+    // Chainlink every 24 hours. Reflector keeps the guard's 10 minutes.
+    let mut redstone = sources.get(1).unwrap();
+    redstone.max_age = 6 * 3_600 + 600;
+    sources.set(1, redstone);
+    let mut chainlink = sources.get(2).unwrap();
+    chainlink.max_age = 24 * 3_600 + 600;
+    sources.set(2, chainlink);
+    f.px.add_asset(&asset, &sources);
+
+    // RedStone 2 hours old and Chainlink 5 hours old are still fresh.
+    f.set_prices("XLM", 1, [120_000, 120_100, 119_900], [60, 7_200, 18_000]);
+    let r = f.px.check(&asset);
+    assert_eq!(r.verdict, Verdict::Accepted);
+    assert_eq!(r.sources_used, 3);
+    assert_eq!(r.price, px(120_000));
+
+    // Reflector 20 minutes old is stale under the guard's own limit, and
+    // RedStone 7 hours old is past its heartbeat: only Chainlink is left.
+    f.set_prices(
+        "XLM",
+        1,
+        [120_000, 120_100, 119_900],
+        [1_200, 25_200, 18_000],
+    );
+    let r = f.px.check(&asset);
+    assert_eq!(r.verdict, Verdict::NoQuorum);
+    assert_eq!(r.readings.get(0).unwrap().status, ReadStatus::Stale);
+    assert_eq!(r.readings.get(1).unwrap().status, ReadStatus::Stale);
+    assert_eq!(r.readings.get(2).unwrap().status, ReadStatus::Agrees);
 }
 
 #[test]
@@ -625,11 +665,13 @@ fn stellar_assets_work_like_blend_calls_them() {
             label: symbol_short!("reflector"),
             feed: Feed::Sep40(f.reflector.address.clone(), Asset::Stellar(token.clone())),
             decimals: REFLECTOR_DEC,
+            max_age: 0,
         },
         Source {
             label: symbol_short!("redstone"),
             feed: Feed::RedStone(f.redstone.address.clone(), String::from_str(&f.env, "TKN")),
             decimals: 8,
+            max_age: 0,
         },
     ];
     f.px.add_asset(&asset, &sources);
@@ -714,6 +756,16 @@ fn add_asset_validates_sources() {
     one.pop_back();
     assert_eq!(
         err(f.px.try_add_asset(&xlm, &one)),
+        Error::InvalidSources.into()
+    );
+
+    // Staleness limit longer than a week.
+    let mut slow = f.sources("XLM", 1);
+    let mut s0 = slow.get(1).unwrap();
+    s0.max_age = 8 * 24 * 3_600;
+    slow.set(1, s0);
+    assert_eq!(
+        err(f.px.try_add_asset(&xlm, &slow)),
         Error::InvalidSources.into()
     );
 
@@ -988,16 +1040,19 @@ fn guard_assets(f: &Fixture, p: &Pool) {
                 label: symbol_short!("reflector"),
                 feed: Feed::Sep40(f.reflector.address.clone(), Asset::Stellar(token.clone())),
                 decimals: REFLECTOR_DEC,
+                max_age: 0,
             },
             Source {
                 label: symbol_short!("redstone"),
                 feed: Feed::RedStone(f.redstone.address.clone(), String::from_str(&f.env, ticker)),
                 decimals: 8,
+                max_age: 0,
             },
             Source {
                 label: symbol_short!("chainlink"),
                 feed: Feed::Chainlink(f.chainlink.address.clone(), f.data_id(tag)),
                 decimals: CHAINLINK_DEC,
+                max_age: 0,
             },
         ];
         f.px.add_asset(&Asset::Stellar(token.clone()), &sources);

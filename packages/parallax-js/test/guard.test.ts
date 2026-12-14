@@ -40,6 +40,18 @@ describe("guard port", () => {
     expect(evaluate(three(120_000, 120_000, 120_000, [5, 1200, 1300]), DEFAULT_CONFIG, NOW).verdict).toBe(Verdict.NoQuorum);
   });
 
+  it("lets each source have its own staleness limit", () => {
+    const heartbeats = (ages: number[]) =>
+      three(120_000, 120_100, 119_900, ages).map((r, i) => ({ ...r, maxAge: [0, 22_200, 87_000][i] }));
+    const ok = evaluate(heartbeats([60, 7_200, 18_000]), DEFAULT_CONFIG, NOW);
+    expect(ok.verdict).toBe(Verdict.Accepted);
+    expect(ok.sourcesUsed).toBe(3);
+    expect(ok.price).toBe(px(120_000));
+    const r = evaluate(heartbeats([1_200, 25_200, 18_000]), DEFAULT_CONFIG, NOW);
+    expect(r.verdict).toBe(Verdict.NoQuorum);
+    expect(r.readings.map((x) => x.status)).toEqual([ReadStatus.Stale, ReadStatus.Stale, ReadStatus.Agrees]);
+  });
+
   it("treats future and non-positive prices as invalid", () => {
     const raw = three(120_000, 120_000, 120_000);
     raw[0].timestamp = NOW + 3600;

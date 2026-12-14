@@ -53,7 +53,7 @@ dashboards.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `max_age` | 600 s | A source older than this is stale |
+| `max_age` | 600 s | A source older than this is stale, unless the source sets its own limit |
 | `max_spread_bps` | 200 (2%) | Distance from the median that makes a source an outlier |
 | `min_quorum` | 2 | Fresh, agreeing sources needed to answer |
 | `outlier_policy` | `Drop` | Ignore one outlier if the rest agree; refuse only when no quorum agrees |
@@ -61,6 +61,13 @@ dashboards.
 | `baseline_max_age` | 86 400 s | A baseline older than this is not enforced and may be replaced outright |
 | timelock | 86 400 s | Wait before any admin change applies |
 | resolution | 300 s | SEP-40 resolution; also the minimum gap between checkpoints |
+
+**Per-source staleness:** Reflector writes every five minutes, but RedStone
+and Chainlink push a new price only when it moves past a deviation threshold,
+and otherwise on a heartbeat of hours. Each `Source` therefore carries its own
+`max_age` (0 means the guard's). On testnet the deploy script gives RedStone
+and Chainlink a day plus ten minutes; a feed that froze inside that window and
+disagrees with the others is still dropped by the spread check.
 
 **Why `Drop` by default:** with three sources, refusing on any single outlier
 would pause pools every time one provider hiccups, and the attack it defends

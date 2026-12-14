@@ -17,6 +17,8 @@ export interface RawReading {
   /** `null` when the source did not answer. */
   price: bigint | null;
   timestamp: number;
+  /** This source's own staleness limit in seconds; 0 or absent uses `config.maxAge`. */
+  maxAge?: number;
 }
 
 export interface SimReading {
@@ -100,7 +102,7 @@ export function evaluate(
       continue;
     }
     if (src.timestamp > now + FUTURE_TOLERANCE_SECS) r.status = ReadStatus.Invalid;
-    else if (now - src.timestamp > config.maxAge) r.status = ReadStatus.Stale;
+    else if (now - src.timestamp > (src.maxAge || config.maxAge)) r.status = ReadStatus.Stale;
     else {
       r.status = ReadStatus.Agrees;
       fresh.push(src.price);

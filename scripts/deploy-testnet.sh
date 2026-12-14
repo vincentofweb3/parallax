@@ -53,25 +53,36 @@ say "Parallax (live): $LIVE"
 REFLECTOR_DEC="$(view "$REFLECTOR_CEX" decimals || echo "")"
 REFLECTOR_ASSETS="$(view "$REFLECTOR_CEX" assets || echo "[]")"
 
+# Staleness limits per source, in seconds (0 = the guard's 10 minutes).
+# Reflector writes every 5 minutes. RedStone and Chainlink push a new price
+# when it moves past a deviation threshold, and otherwise only on a
+# heartbeat: on testnet their BTC, ETH and XLM updates were seen 40 minutes
+# to 2 hours apart, so they get a day plus 10 minutes. A feed that froze
+# inside that window and disagrees with the others is still dropped by the
+# spread check. Tighten these to each feed's published heartbeat on mainnet.
+REFLECTOR_MAX_AGE="${REFLECTOR_MAX_AGE:-0}"
+REDSTONE_MAX_AGE="${REDSTONE_MAX_AGE:-87000}"
+CHAINLINK_MAX_AGE="${CHAINLINK_MAX_AGE:-87000}"
+
 reflector_source() { # ticker
   if [ -n "$REFLECTOR_DEC" ] && jq -e --arg t "$1" 'map(select(.Other == $t)) | length > 0' \
       <<<"$REFLECTOR_ASSETS" >/dev/null 2>&1; then
-    jq -nc --arg o "$REFLECTOR_CEX" --arg t "$1" --argjson d "$REFLECTOR_DEC" \
-      '{label:"reflector", feed:{Sep40:[$o,{Other:$t}]}, decimals:$d}'
+    jq -nc --arg o "$REFLECTOR_CEX" --arg t "$1" --argjson d "$REFLECTOR_DEC" --argjson m "$REFLECTOR_MAX_AGE" \
+      '{label:"reflector", feed:{Sep40:[$o,{Other:$t}]}, decimals:$d, max_age:$m}'
   else
     warn "Reflector testnet does not list $1; leaving it out"
   fi
 }
 redstone_source() { # feed id
   if view "$REDSTONE_ADAPTER" read_price_data_for_feed --feed_id "$1" >/dev/null; then
-    jq -nc --arg a "$REDSTONE_ADAPTER" --arg f "$1" '{label:"redstone", feed:{RedStone:[$a,$f]}, decimals:8}'
+    jq -nc --arg a "$REDSTONE_ADAPTER" --arg f "$1" --argjson m "$REDSTONE_MAX_AGE" '{label:"redstone", feed:{RedStone:[$a,$f]}, decimals:8, max_age:$m}'
   else
     warn "RedStone testnet has no fresh $1 feed right now; adding it anyway so it counts when it updates"
-    jq -nc --arg a "$REDSTONE_ADAPTER" --arg f "$1" '{label:"redstone", feed:{RedStone:[$a,$f]}, decimals:8}'
+    jq -nc --arg a "$REDSTONE_ADAPTER" --arg f "$1" --argjson m "$REDSTONE_MAX_AGE" '{label:"redstone", feed:{RedStone:[$a,$f]}, decimals:8, max_age:$m}'
   fi
 }
 chainlink_source() { # data id
-  jq -nc --arg p "$CHAINLINK_PROXY" --arg d "$1" '{label:"chainlink", feed:{Chainlink:[$p,$d]}, decimals:8}'
+  jq -nc --arg p "$CHAINLINK_PROXY" --arg d "$1" --argjson m "$CHAINLINK_MAX_AGE" '{label:"chainlink", feed:{Chainlink:[$p,$d]}, decimals:8, max_age:$m}'
 }
 
 LIVE_ASSETS='[]'

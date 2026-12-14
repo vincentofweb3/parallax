@@ -11,6 +11,15 @@ use crate::types::{Asset, OutlierPolicy, ReadStatus, Reading, Report, Source, Ve
 /// A reading dated further than this into the future is invalid.
 pub const FUTURE_TOLERANCE_SECS: u64 = 60;
 
+/// The staleness limit for `source`: its own, or the guard's default.
+pub fn max_age(source: &Source, default: u64) -> u64 {
+    if source.max_age == 0 {
+        default
+    } else {
+        source.max_age
+    }
+}
+
 /// Evaluate `asset`. When `use_baseline` is false the baseline check is
 /// skipped (used when storing a new baseline).
 pub fn evaluate(env: &Env, asset: &Asset, use_baseline: bool) -> Report {
@@ -59,7 +68,7 @@ pub fn evaluate(env: &Env, asset: &Asset, use_baseline: bool) -> Report {
         prices[i] = price;
         if raw.timestamp > now.saturating_add(FUTURE_TOLERANCE_SECS) {
             status[i] = ReadStatus::Invalid;
-        } else if now.saturating_sub(raw.timestamp) > config.max_age {
+        } else if now.saturating_sub(raw.timestamp) > max_age(&source, config.max_age) {
             status[i] = ReadStatus::Stale;
         } else {
             status[i] = ReadStatus::Agrees;

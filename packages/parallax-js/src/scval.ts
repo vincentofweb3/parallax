@@ -79,6 +79,7 @@ export function sourceToScVal(source: Source): xdr.ScVal {
     ["label", sym(source.label)],
     ["feed", feedToScVal(source.feed)],
     ["decimals", u32(source.decimals)],
+    ["max_age", u64(source.maxAge)],
   ]);
 }
 
@@ -154,7 +155,7 @@ export function nativeToFeed(v: Native): Feed {
 
 export function nativeToSource(v: Native): Source {
   const r = asRecord(v, "Source");
-  return { label: String(r.label), feed: nativeToFeed(r.feed), decimals: num(r.decimals) };
+  return { label: String(r.label), feed: nativeToFeed(r.feed), decimals: num(r.decimals), maxAge: num(r.max_age ?? 0) };
 }
 
 export function nativeToConfig(v: Native): Config {

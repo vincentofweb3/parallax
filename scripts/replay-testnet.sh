@@ -82,9 +82,9 @@ PX="$(deploy parallax-replay "$PX_HASH" --admin "$ADMIN" --base "$USD" --decimal
   --timelock 86400 --config "$CONFIG")"
 sources_for() { # token
   jq -nc --arg d "$DEX" --arg b "$FEED_B" --arg c "$FEED_C" --arg t "$1" '[
-    {label:"thin_dex", feed:{Sep40:[$d,{Stellar:$t}]}, decimals:14},
-    {label:"feed_b",   feed:{Sep40:[$b,{Stellar:$t}]}, decimals:8},
-    {label:"feed_c",   feed:{Sep40:[$c,{Stellar:$t}]}, decimals:18}]'
+    {label:"thin_dex", feed:{Sep40:[$d,{Stellar:$t}]}, decimals:14, max_age:0},
+    {label:"feed_b",   feed:{Sep40:[$b,{Stellar:$t}]}, decimals:8, max_age:0},
+    {label:"feed_c",   feed:{Sep40:[$c,{Stellar:$t}]}, decimals:18, max_age:0}]'
 }
 for t in "$DUSTRY" "$DUSDC"; do
   invoke "replay-add-$t" "$PX" "$DEPLOYER" add_asset --asset "$(asset_stellar "$t")" --sources "$(sources_for "$t")" >/dev/null

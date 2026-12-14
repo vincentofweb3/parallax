@@ -14,6 +14,7 @@
     [],
     [],
     [],
+    [],
     [
       [
         "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM",
@@ -77,6 +78,14 @@
                           "val": {
                             "symbol": "reflector"
                           }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
+                          }
                         }
                       ]
                     },
@@ -114,6 +123,14 @@
                           },
                           "val": {
                             "symbol": "redstone"
+                          }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
                           }
                         }
                       ]
@@ -153,6 +170,14 @@
                           "val": {
                             "symbol": "chainlink"
                           }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
+                          }
                         }
                       ]
                     }
@@ -186,7 +211,7 @@
               "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM",
               "key": {
                 "ledger_key_nonce": {
-                  "nonce": "4270020994084947596"
+                  "nonce": "8370022561469687789"
                 }
               },
               "durability": "temporary",
@@ -266,6 +291,14 @@
                         "val": {
                           "symbol": "reflector"
                         }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
+                        }
                       }
                     ]
                   },
@@ -304,6 +337,14 @@
                         "val": {
                           "symbol": "redstone"
                         }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
+                        }
                       }
                     ]
                   },
@@ -341,6 +382,14 @@
                         },
                         "val": {
                           "symbol": "chainlink"
+                        }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
                         }
                       }
                     ]

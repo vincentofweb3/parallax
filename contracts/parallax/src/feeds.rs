@@ -76,6 +76,9 @@ pub const MAX_SOURCE_DECIMALS: u32 = 18;
 /// RedStone publishes prices with 8 decimals.
 pub const REDSTONE_DECIMALS: u32 = 8;
 
+/// Largest per-source staleness limit: one week.
+pub const MAX_SOURCE_AGE: u64 = 7 * 24 * 60 * 60;
+
 /// A raw reading: price at the source's own decimals, time in seconds.
 pub struct Raw {
     pub price: i128,
@@ -124,7 +127,7 @@ pub fn read(env: &Env, source: &Source) -> Option<Raw> {
 /// the oracle for its decimals, so a misconfigured source is caught before
 /// any pool depends on it.
 pub fn validate(env: &Env, source: &Source) -> bool {
-    if source.decimals > MAX_SOURCE_DECIMALS {
+    if source.decimals > MAX_SOURCE_DECIMALS || source.max_age > MAX_SOURCE_AGE {
         return false;
     }
     match &source.feed {

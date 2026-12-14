@@ -49,6 +49,11 @@ pub struct Source {
     /// Decimals of the price this source returns. For Chainlink this is also
     /// the precision requested from the proxy.
     pub decimals: u32,
+    /// Longest this source may go without an update, in seconds, or 0 to use
+    /// the guard's `max_age`. Push oracles that update on a deviation
+    /// threshold (RedStone, Chainlink) only write on a heartbeat while the
+    /// price is steady, so their limit is their heartbeat plus a margin.
+    pub max_age: u64,
 }
 
 /// What to do with a fresh source that sits too far from the median.

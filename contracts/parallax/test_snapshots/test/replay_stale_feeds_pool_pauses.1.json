@@ -243,6 +243,14 @@
                           "val": {
                             "symbol": "reflector"
                           }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
+                          }
                         }
                       ]
                     },
@@ -281,6 +289,14 @@
                           "val": {
                             "symbol": "redstone"
                           }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
+                          }
                         }
                       ]
                     },
@@ -318,6 +334,14 @@
                           },
                           "val": {
                             "symbol": "chainlink"
+                          }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
                           }
                         }
                       ]
@@ -394,6 +418,14 @@
                           "val": {
                             "symbol": "reflector"
                           }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
+                          }
                         }
                       ]
                     },
@@ -432,6 +464,14 @@
                           "val": {
                             "symbol": "redstone"
                           }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
+                          }
                         }
                       ]
                     },
@@ -469,6 +509,14 @@
                           },
                           "val": {
                             "symbol": "chainlink"
+                          }
+                        },
+                        {
+                          "key": {
+                            "symbol": "max_age"
+                          },
+                          "val": {
+                            "u64": "0"
                           }
                         }
                       ]
@@ -845,6 +893,14 @@
                         "val": {
                           "symbol": "reflector"
                         }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
+                        }
                       }
                     ]
                   },
@@ -883,6 +939,14 @@
                         "val": {
                           "symbol": "redstone"
                         }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
+                        }
                       }
                     ]
                   },
@@ -920,6 +984,14 @@
                         },
                         "val": {
                           "symbol": "chainlink"
+                        }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
                         }
                       }
                     ]
@@ -1001,6 +1073,14 @@
                         "val": {
                           "symbol": "reflector"
                         }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
+                        }
                       }
                     ]
                   },
@@ -1039,6 +1119,14 @@
                         "val": {
                           "symbol": "redstone"
                         }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
+                        }
                       }
                     ]
                   },
@@ -1076,6 +1164,14 @@
                         },
                         "val": {
                           "symbol": "chainlink"
+                        }
+                      },
+                      {
+                        "key": {
+                          "symbol": "max_age"
+                        },
+                        "val": {
+                          "u64": "0"
                         }
                       }
                     ]
