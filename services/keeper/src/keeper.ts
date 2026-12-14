@@ -13,6 +13,7 @@ import {
   ContractCallError,
   ParallaxClient,
   Verdict,
+  STATUS_TEXT,
   VERDICT_TEXT,
   assetKey,
   assetLabel,
@@ -31,6 +32,8 @@ export interface AssetStatus {
   outliers: number;
   baseline: string | null;
   baselineAge: number | null;
+  /** Each source's reading, so a refusal can be explained. */
+  readings: { label: string; status: string; price: string; ageSeconds: number | null }[];
   lastCheckpoint?: { hash: string; at: string; price: string };
   lastError?: string;
   checkedAt: string;
@@ -98,11 +101,20 @@ export class Keeper {
         outliers: report.outliers,
         baseline: baseline ? formatPrice(baseline.price, decimals) : null,
         baselineAge: baseline ? now - baseline.timestamp : null,
+        readings: report.readings.map((r) => ({
+          label: r.label,
+          status: STATUS_TEXT[r.status],
+          price: formatPrice(r.price, decimals),
+          ageSeconds: r.timestamp > 0 ? now - r.timestamp : null,
+        })),
         lastCheckpoint: previous?.lastCheckpoint,
         checkedAt: new Date(now * 1000).toISOString(),
       };
       if (report.verdict !== Verdict.Accepted) {
-        this.log.warn(`${name} ${status.label}: ${status.verdictText}`);
+        const why = status.readings
+          .map((r) => `${r.label} ${r.status}${r.ageSeconds !== null ? ` (${r.ageSeconds}s old, ${r.price})` : ""}`)
+          .join(", ");
+        this.log.warn(`${name} ${status.label}: ${status.verdictText} [${why || "no readings"}]`);
       }
       if (this.signer && checkpointDue(report, baseline?.timestamp ?? null, resolution, now)) {
         try {
