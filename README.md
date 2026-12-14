@@ -89,7 +89,7 @@ timelocked setting.
 
 ```
 contracts/
-  parallax/       The guard (Rust, soroban-sdk 30). 40 tests incl. the attack replay.
+  parallax/       The guard (Rust, soroban-sdk 30). 41 tests incl. the attack replay.
   mock-oracle/    A SEP-40 feed you can set, for tests and the testnet replay.
   mini-lend/      A minimal lending pool that borrows against a SEP-40 price.
 packages/
@@ -101,19 +101,30 @@ app/              The web app (React + Vite): overview, live feeds dashboard,
                   attack replay, integration guide, docs. Animated light/dark mode.
 scripts/          Testnet deploy and attack replay.
 deployments/      testnet.json, written by the deploy script.
-docs/             Architecture and oracle sources.
+docs/             Oracle addresses and where each was checked.
 ```
+
+| Document | What's in it |
+|---|---|
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Components, how one read flows, storage, limits, verdicts, errors, who can call what, deployment |
+| [`IMPLEMENTATION.md`](IMPLEMENTATION.md) | Goals, design decisions and trade-offs, each component, tests, what runs on testnet, limitations, path to mainnet |
+| [`AUDIT.md`](AUDIT.md) | Internal security review: properties, threat model, findings and their status, checks run |
+| [`SECURITY.md`](SECURITY.md) | How to report a vulnerability |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup, the checks every change passes, rules for changes |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |
+| [`docs/oracles.md`](docs/oracles.md) | Oracle contract addresses on testnet and mainnet, with sources |
 
 ### What's live and what's demo
 
 | Part | State |
 |---|---|
-| Guard contract, all checks, timelock | Built and tested (40 tests) |
+| Guard contract, all checks, timelock | Built and tested (41 tests) |
 | Reads of Reflector, RedStone, Chainlink | Built; live on testnet after the deploy below |
 | Attack replay | Runs on testnet with demo feeds and demo tokens (DUSTRY, DUSDC) that have no value |
 | Web app | Reads the deployed guard over RPC; falls back to clearly labelled demo data when nothing is deployed or RPC is unreachable |
 | Chainlink coverage | Only BTC/USD exists on Stellar testnet today |
-| Registry listing, audit | Not done |
+| Security review | Internal review in [`AUDIT.md`](AUDIT.md); no third-party audit yet |
+| Registry listing | Not done |
 
 ## How to run
 
@@ -126,8 +137,9 @@ npm install && npm run dev
 Open the address Vite prints. Without a deployment it shows demo data, labelled
 as such. With `deployments/testnet.json` present it reads the real contracts.
 
-**Host the web app on Vercel:** import this repository in Vercel and keep the
-root directory as the repository root. `vercel.json` sets the install and build
+**Host the web app on Vercel:** import this repository in Vercel. Either root
+directory works: leave it as the repository root, which uses `vercel.json`, or
+set it to `app`, which uses `app/vercel.json`. Both set the install and build
 commands and the output folder, so there is nothing else to fill in. The app is
 static and reads testnet straight from the browser; set `VITE_KEEPER_URL` only
 if you run the keeper somewhere public.
@@ -223,7 +235,8 @@ const price = await px.lastprice(stellarAsset(TOKEN_ID)); // null when refused
 const report = await px.check(stellarAsset(TOKEN_ID));    // every reading and why
 ```
 
-More in [`docs/architecture.md`](docs/architecture.md),
+More in [`ARCHITECTURE.md`](ARCHITECTURE.md),
+[`IMPLEMENTATION.md`](IMPLEMENTATION.md), [`AUDIT.md`](AUDIT.md),
 [`docs/oracles.md`](docs/oracles.md) and, for coding agents,
 [`AGENTS.md`](AGENTS.md) and [`SKILL.md`](SKILL.md).
 

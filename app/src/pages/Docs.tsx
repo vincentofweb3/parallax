@@ -282,7 +282,7 @@ export function Docs({ section }: { section: string | null }) {
               <tbody>
                 <tr>
                   <td>Guard contract and checks</td>
-                  <td><span className="status status--ok">Built · 40 tests</span></td>
+                  <td><span className="status status--ok">Built · 41 tests</span></td>
                   <td>Rust, soroban-sdk 30. Tests cover every verdict, the timelock and the attack replay.</td>
                 </tr>
                 <tr>
@@ -311,8 +311,8 @@ export function Docs({ section }: { section: string | null }) {
                 </tr>
                 <tr>
                   <td>Security audit</td>
-                  <td><span className="status status--bad">Not audited</span></td>
-                  <td>Hackathon build. Don't use it with real funds.</td>
+                  <td><span className="status status--bad">No third-party audit</span></td>
+                  <td>Internal review with ten findings in AUDIT.md in the repo. Don't use it with real funds.</td>
                 </tr>
               </tbody>
             </table>

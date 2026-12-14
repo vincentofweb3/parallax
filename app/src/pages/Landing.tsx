@@ -332,7 +332,7 @@ export function Landing() {
           <h2>Everything another team needs to adopt it</h2>
           <div className="grid-auto adopt" style={{ ["--min" as string]: "230px" }}>
             {[
-              ["Soroban contract", "One SEP-40 call from any contract. Rust source and 40 tests in the repo."],
+              ["Soroban contract", "One SEP-40 call from any contract. Rust source and 41 tests in the repo."],
               ["TypeScript client", "Read prices, reports and refusal events from a dapp or a bot."],
               ["Keeper service", "Stores baselines on schedule and keeps a history of every refusal."],
               ["AGENTS.md + SKILL.md", "So coding agents can integrate it too."],

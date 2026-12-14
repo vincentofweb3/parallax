@@ -1,0 +1,196 @@
+# Security review
+
+> **This is an internal review by the authors, not a third-party audit.**
+> Parallax has not been audited by an independent firm. Do not use it to
+> secure real funds until it has been. The path to mainnet in
+> [`IMPLEMENTATION.md`](IMPLEMENTATION.md) starts with an external audit.
+
+| | |
+|---|---|
+| Scope | `contracts/parallax` (the guard). `contracts/mock-oracle` and `contracts/mini-lend` are demo contracts and are reviewed only for the replay. The client, keeper, app, scripts and workflows are reviewed for key handling and secrets |
+| Code reviewed | `main` as of 14 December 2026 |
+| Toolchain | Rust stable, soroban-sdk 30, Stellar CLI 30.0.1, Node 22 |
+| Method | Line-by-line reading of every contract file, the threat model below, the automated checks listed in section 4, and observing the guard live on testnet |
+
+## 1. What Parallax must guarantee
+
+| # | Property | Where it is enforced | Tested by |
+|---|---|---|---|
+| P1 | A price is returned only when at least `min_quorum` (≥ 2) fresh, valid sources agree within `max_spread_bps` | `guard.rs` steps 3 to 5 | `refuses_without_quorum`, `refuses_when_no_two_agree`, `drops_one_poisoned_source` |
+| P2 | One source can't move the answer, whatever value it reports | Median, then outlier removal, then a re-check against the final median | `drops_one_poisoned_source`, `one_huge_value_cannot_move_a_median_of_three`, `replay_parallax_pool_holds` |
+| P3 | Sources that all move together can't move the answer more than `max_jump_bps` from a recent baseline | `guard.rs` step 6, `checkpoint` clamping | `baseline_refuses_a_coordinated_jump`, `checkpoint_walks_the_baseline_slowly`, `replay_two_feeds_poisoned_pool_pauses` |
+| P4 | A source that fails, panics or is missing can't make the guard panic | `feeds.rs` reads with `try_` calls | `a_failing_source_never_breaks_the_read`, `missing_feeds_are_unavailable` |
+| P5 | Stale, future-dated, zero, negative or overflowing readings are never used | `guard.rs` step 3, `math.rs` checked arithmetic | `ignores_a_stale_source_when_quorum_remains`, `future_timestamps_are_invalid`, `zero_and_negative_prices_are_invalid`, `huge_prices_do_not_overflow` |
+| P6 | Only the admin can change settings, and every change to a guarded asset waits for the timelock | `require_auth` on `add_asset`, `propose`, `cancel`; `eta` check in `execute` | `add_asset_needs_the_admin`, `proposals_need_the_admin_and_can_be_cancelled`, `changes_wait_for_the_timelock` |
+| P7 | No setting can leave an asset unable to reach its quorum | `check_config`, `check_sources`, `check_change` (run at `propose` and again at `execute`) | `constructor_rejects_bad_settings`, `proposals_are_validated`, `add_asset_validates_sources` |
+| P8 | Work per read is bounded | At most 8 sources, at most 32 assets, fixed-size arrays | `asset_limit_is_enforced` |
+| P9 | The code a pool reviewed is the code it keeps calling | No upgrade function | By inspection |
+
+## 2. Threat model
+
+| Actor | Can do | Can't do |
+|---|---|---|
+| Market manipulator | Push one thin market, and the feeds that follow it, to any price | Move the median while two other sources agree (P2); move the price more than `max_jump_bps` per window even with a majority of sources (P3) |
+| Broken or malicious oracle | Return any value, any timestamp, panic, or vanish | Break the read (P4); be used when stale or future-dated (P5) |
+| Anyone | Call `checkpoint` and `execute`, read everything | Checkpoint more than once per `resolution` per asset; store a baseline without an agreed price; execute before `eta` |
+| Admin | Add assets; propose, execute and cancel changes | Change an existing asset's sources or the settings without the timelock; set a timelock over 30 days; upgrade the code |
+| Pool | Read prices | Change anything in Parallax |
+
+Out of scope: the oracles' own correctness, the pool's own logic, Stellar
+consensus, and wallet security.
+
+## 3. Findings
+
+Severity follows the usual scale: Critical, High, Medium, Low, Informational.
+
+| ID | Severity | Title | Status |
+|---|---|---|---|
+| F-01 | Medium | One staleness limit for every source made the live guard refuse every asset | Fixed |
+| F-02 | Low | The keeper workflow never ran, so baselines weren't kept | Fixed |
+| F-03 | Low | A source that uses up the transaction's CPU budget can make reads fail | Acknowledged |
+| F-04 | Low | Changing the admin is one step | Acknowledged |
+| F-05 | Low | Chainlink decimals can't be checked on chain | Acknowledged |
+| F-06 | Low | Source independence isn't enforced | Acknowledged |
+| F-07 | Informational | The jump check is skipped while the baseline is older than `baseline_max_age` | By design |
+| F-08 | Informational | The timelock itself can be lowered, through the timelock | By design |
+| F-09 | Informational | Real moves larger than `max_jump_bps` are refused until the baseline catches up | By design |
+| F-10 | Informational | The integration page's attack simulation compared unscaled prices | Fixed |
+
+### F-01: One staleness limit for every source made the live guard refuse every asset (Medium, fixed)
+
+**What happened.** The first testnet deployment used the guard's 10-minute
+`max_age` for every source. On testnet, RedStone and Chainlink publish about
+once an hour, so their readings were between about 40 minutes and two hours old. With
+only Reflector fresh, every asset failed the quorum and `lastprice` returned
+`None`, although the three prices agreed (BTC read 46,653, 46,706 and 46,558).
+
+**Impact.** No funds at risk, since a refusal is the safe answer, but a pool on
+this guard couldn't borrow at all. Availability is part of what a price guard
+promises.
+
+**Fix.** `Source` gained `max_age`, where 0 means "use the guard's limit".
+`feeds::validate` rejects a limit over 7 days (`MAX_SOURCE_AGE`), and the guard
+uses each source's own limit. The deploy script sets Reflector to the guard's
+10 minutes and RedStone and Chainlink to one day plus 10 minutes, matching their
+heartbeats. Test: `each_source_can_have_its_own_staleness_limit`. After the
+redeploy, all four live assets stored a baseline and a keeper pass accepted
+them.
+
+### F-02: The keeper workflow never ran, so baselines weren't kept (Low, fixed)
+
+**What happened.** `.github/workflows/keeper.yml` used `hashFiles()` in a
+job-level `if`, which GitHub Actions doesn't allow there, so the workflow failed
+before any step.
+
+**Impact.** Without checkpoints the baseline ages past `baseline_max_age` and
+the jump check (P3) is skipped. See F-07.
+
+**Fix.** The check moved into a step whose output gates the later steps. The
+keeper now runs every 15 minutes.
+
+### F-03: A source that uses up the transaction's CPU budget can make reads fail (Low, acknowledged)
+
+`try_` calls catch a source's panic or error, but not a source that consumes
+the whole transaction budget, because running out of budget ends the whole
+transaction. A source contract written to do that would make `lastprice` fail
+for its asset.
+
+**Mitigation.** Sources are chosen by the admin, are well-known oracle
+contracts, and any change to an existing asset's sources is timelocked. The
+failure mode is a refusal, not a wrong price. A deployment should list only
+oracle contracts it has reviewed.
+
+### F-04: Changing the admin is one step (Low, acknowledged)
+
+`Change::Admin(address)` sets the new admin on `execute` without the new
+address accepting. A typo would leave the guard with an admin nobody controls.
+
+**Mitigation.** The change waits for the timelock and emits `proposed`, so a
+wrong address can be cancelled before it takes effect. **Recommendation** for
+mainnet: a two-step handover where the new admin must accept.
+
+### F-05: Chainlink decimals can't be checked on chain (Low, acknowledged)
+
+SEP-40 sources are checked against the oracle's `decimals()` and RedStone must
+use 8, but the Chainlink proxy is read with the decimals given in the source
+settings. Wrong decimals would scale that source's price by a power of ten.
+
+**Mitigation.** A mis-scaled source is far outside `max_spread_bps` from the
+median and is dropped as an outlier (P2), so it can't move the answer; the
+admin sees `outlier` events. Source changes are timelocked.
+
+### F-06: Source independence isn't enforced (Low, acknowledged)
+
+`check_sources` rejects duplicate labels and duplicate feed addresses, but it
+can't tell whether two different oracles read the same underlying market. Two
+oracles that both follow one thin DEX are one source in practice and could form
+a quorum together.
+
+**Mitigation.** The baseline check (P3) still limits how fast such a pair can
+move the price. Choosing independent sources is the deployer's job;
+`docs/oracles.md` lists the providers on Stellar and what each one reads.
+
+### F-07: The jump check is skipped while the baseline is older than `baseline_max_age` (Informational, by design)
+
+If nobody calls `checkpoint` for longer than `baseline_max_age` (1 day by
+default), `lastprice` skips the baseline check, and the next `checkpoint`
+replaces the baseline without clamping. This lets a guard recover by itself,
+but it means P3 depends on someone checkpointing.
+
+**Mitigation.** `checkpoint` is permissionless, the keeper runs every 15
+minutes from GitHub Actions, and P1 and P2 still apply in that window.
+
+### F-08: The timelock itself can be lowered, through the timelock (Informational, by design)
+
+`Change::Timelock(0)` is accepted. It waits for the current timelock and emits
+`proposed` like any change, so pools see it coming, but after it executes later
+changes take effect at once. **Recommendation** for mainnet: a minimum timelock.
+
+### F-09: Real moves larger than `max_jump_bps` are refused until the baseline catches up (Informational, by design)
+
+A genuine 30% move within one window is refused until `checkpoint` has walked
+the baseline to it, at most `max_jump_bps` per `resolution`. That pauses
+borrowing during extreme moves, which is the intended trade. A deployment that
+prefers liveness can raise `max_jump_bps` or set it to 0 through the timelock.
+
+### F-10: The integration page's attack simulation compared unscaled prices (Informational, fixed)
+
+The web app's attack simulation computed the deviation from display values
+instead of the 7-decimal values the contract uses. Display only, no contract
+impact. Fixed by computing it with `deviationBps(toScaled(...))`.
+
+## 4. Checks run
+
+| Check | Result |
+|---|---|
+| `cargo fmt --all -- --check` | Clean |
+| `cargo clippy --all-targets -- -D warnings` | Clean |
+| `cargo test --workspace` | 41 guard and math tests pass, plus the mock oracle's test |
+| `npm test` | 22 client and 3 keeper tests pass |
+| `npm run typecheck` | No errors |
+| `npm audit` | 0 vulnerabilities |
+| Secret scan of the full git history (Stellar secret seeds, private keys, API keys) | Nothing found |
+| Live testnet run | All four assets accepted; attack replay recorded on chain |
+
+Release builds keep `overflow-checks = true`.
+
+## 5. Keys and secrets
+
+- No secret is stored in the repository or in GitHub Actions secrets.
+- Every testnet deploy and every keeper pass uses a new key funded by
+  Friendbot, which holds only testnet lumens and is discarded after the run.
+- `.env.example` leaves `KEEPER_SECRET` empty; `.env` is git-ignored.
+- The web app never handles a secret key. Its one write, `checkpoint`, is
+  signed in the user's Freighter wallet.
+
+## 6. Recommendations before mainnet
+
+1. An independent audit of `contracts/parallax`.
+2. A two-step admin handover (F-04) and a minimum timelock (F-08).
+3. A reviewed list of source contracts per asset, checked for independence
+   (F-03, F-06).
+4. A keeper hosted by the integrating team, with monitoring of `refused` and
+   `outlier` events, and the GitHub Action as a backup (F-07).
+5. Dependency monitoring (Dependabot or `cargo audit`) on the repository.
+
+To report a security issue, see [`SECURITY.md`](SECURITY.md).

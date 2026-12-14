@@ -6,7 +6,7 @@ members = ["contracts/parallax", "contracts/mock-oracle", "contracts/mini-lend"]
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/parallax-oracle/parallax"
+repository = "https://github.com/vincentofweb3/parallax"
 
 [workspace.dependencies]
 soroban-sdk = "30.0.0"
