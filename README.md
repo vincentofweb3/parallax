@@ -126,6 +126,12 @@ npm install && npm run dev
 Open the address Vite prints. Without a deployment it shows demo data, labelled
 as such. With `deployments/testnet.json` present it reads the real contracts.
 
+**Host the web app on Vercel:** import this repository in Vercel and keep the
+root directory as the repository root. `vercel.json` sets the install and build
+commands and the output folder, so there is nothing else to fill in. The app is
+static and reads testnet straight from the browser; set `VITE_KEEPER_URL` only
+if you run the keeper somewhere public.
+
 **Deploy to testnet, one command** (needs the Stellar CLI, `jq` and Rust with
 the `wasm32v1-none` target):
 
