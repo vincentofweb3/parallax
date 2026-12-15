@@ -52,7 +52,8 @@ export function useScrollOnRoute(route: Route): void {
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     } else {
-      window.scrollTo({ top: 0 });
+      // Jump, don't glide: a new page should open at its top at once.
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   }, [route.page, route.section]);
 }

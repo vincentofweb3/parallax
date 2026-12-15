@@ -4,9 +4,12 @@ import { PARALLAX_DECIMALS } from "./feeds";
 
 /** Dollar price with sensible precision for its size. */
 export function usd(price: bigint, decimals = PARALLAX_DECIMALS): string {
-  const n = Number(price) / 10 ** decimals;
-  const fraction = n >= 1000 ? 2 : n >= 1 ? 4 : 5;
-  return "$" + formatPrice(price, decimals, fraction);
+  const n = Math.abs(Number(price) / 10 ** decimals);
+  const fraction = n >= 1 ? 2 : 4;
+  const text = formatPrice(price, decimals, fraction);
+  // Always show the same number of decimals: $1,359.90, not $1,359.9.
+  const [whole, part = ""] = text.split(".");
+  return "$" + whole + "." + part.padEnd(fraction, "0");
 }
 
 /** "42s", "3m 05s", "2h 10m". */
@@ -25,10 +28,11 @@ export function pct(bps: number, digits?: number): string {
   return `${value.toFixed(d)}%`;
 }
 
-/** Seconds as the largest round unit: 600 -> "10 min", 86400 -> "24 h". */
+/** Seconds in round units: 600 -> "10 min", 86400 -> "24 h", 87000 -> "24 h 10 min". */
 export function duration(seconds: number): string {
   if (seconds % 86_400 === 0 && seconds >= 172_800) return `${seconds / 86_400} days`;
   if (seconds % 3600 === 0) return `${seconds / 3600} h`;
+  if (seconds >= 3600 && seconds % 60 === 0) return `${Math.floor(seconds / 3600)} h ${(seconds % 3600) / 60} min`;
   if (seconds % 60 === 0) return `${seconds / 60} min`;
   return `${seconds} s`;
 }

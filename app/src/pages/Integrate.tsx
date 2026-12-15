@@ -352,7 +352,7 @@ export function Integrate() {
       <section className="panel try" aria-labelledby="try-title">
         <div className="panel__head">
           <h2 id="try-title">Try it</h2>
-          <span className="small muted">{liveParallax ? "Real reads from testnet" : "Demo until deployed"}</span>
+          <span className="small muted">{liveParallax ? "A live read and a simulation" : "Demo until deployed"}</span>
         </div>
         <div className="panel__body try__body">
           <div className="try__buttons">

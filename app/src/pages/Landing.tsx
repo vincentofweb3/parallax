@@ -168,7 +168,7 @@ export function Landing() {
               <div className={`bar${step.drained ? " bar--bad" : ""}`}>
                 <span style={{ width: step.naiveWidth }} />
               </div>
-              <div className="loop__msg">{step.naiveMessage}</div>
+              <div className={`loop__msg${step.drained ? "" : step.naiveMessage === "Healthy" ? " is-neutral" : " is-drift"}`}>{step.naiveMessage}</div>
             </div>
             <div className="loop__card loop__card--center">
               <div className="mono small muted">Thin-market feed</div>

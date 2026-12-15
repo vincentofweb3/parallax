@@ -2,6 +2,23 @@
 
 All notable changes to Parallax are listed here. Dates are in UTC.
 
+## [Unreleased]
+
+### Added
+
+- README: live app link, workflow badges and a judges guide.
+
+### Changed
+
+- Keeper workflow runs at minutes 7, 22, 37 and 52, away from the busy top of
+  the hour; GitHub Actions moved to `checkout`, `setup-node` and
+  `upload-artifact` v7, which run on Node 24.
+- Web app: no sideways scrolling on the overview, a more solid header, prices
+  shown with two decimals (four below $1), long staleness limits in hours, the
+  live feeds layout fixed at laptop widths, the replay's first step linked to
+  the right transaction, page changes open at the top at once, and paragraph
+  spacing in the docs.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

@@ -42,7 +42,7 @@ export function Footer() {
           <nav aria-label="Trust">
             <h2>Trust</h2>
             <ul>
-              <li><a href={href("docs", "status")}>What's built, what's mocked</a></li>
+              <li><a href={href("docs", "status")}>What's built, what's demo</a></li>
               <li><a href={href("docs", "status")}>Audit status</a></li>
               <li><a href={href("docs", "admin")}>Settings and timelock</a></li>
               <li><a href={href("docs", "faq")}>Questions</a></li>

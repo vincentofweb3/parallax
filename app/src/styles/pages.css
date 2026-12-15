@@ -332,6 +332,10 @@
   color: var(--drift);
 }
 
+.loop__msg.is-neutral {
+  color: var(--ink-2);
+}
+
 .loop__msg.is-ok {
   color: var(--accent);
 }
@@ -621,8 +625,10 @@
 
 .dash__side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-content: start;
+  min-width: 0;
 }
 
 .sim {
@@ -906,7 +912,7 @@
   transition: background-color 300ms;
 }
 
-.feeds__list li > div {
+.feeds__list li > span:first-child {
   display: grid;
 }
 
@@ -1288,6 +1294,10 @@
 .docs__body p {
   color: var(--ink-2);
   line-height: 1.7;
+}
+
+.docs__body p + p {
+  margin-top: 12px;
 }
 
 .docs__steps {

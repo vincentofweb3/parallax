@@ -1,12 +1,13 @@
 name: Keeper
 
-# Refresh Parallax baselines on testnet every 15 minutes, with a fresh
+# Refresh Parallax baselines on testnet about every 15 minutes, with a fresh
 # Friendbot-funded key each run. `checkpoint` is permissionless and
-# rate-limited on chain, so this needs no secrets.
+# rate-limited on chain, so this needs no secrets. The minutes are off the
+# hour on purpose: GitHub delays or drops scheduled runs at busy times like :00.
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,13 +17,13 @@ jobs:
   keep:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Look for a deployment
         id: deployed
         run: |
           if [ -f deployments/testnet.json ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "Nothing deployed yet, skipping."; fi
       - if: steps.deployed.outputs.yes == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm

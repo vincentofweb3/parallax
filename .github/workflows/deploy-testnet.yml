@@ -18,7 +18,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32v1-none
@@ -43,7 +43,7 @@ jobs:
             echo
             jq -r '.replay.transactions[] | "- \(.step): \(.note) \(if .hash != "" then "[tx](https://stellar.expert/explorer/testnet/tx/\(.hash))" else "" end)"' deployments/testnet.json
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: deployment-logs
           path: deployments/logs/

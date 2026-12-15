@@ -455,7 +455,7 @@ export function Dashboard() {
           <div className="dash__mid">
             <section className="panel" aria-labelledby="chart-title">
               <div className="panel__head">
-                <h2 id="chart-title">{view.symbol} / USD · last {(history[view.key] ?? []).length} reads this visit</h2>
+                <h2 id="chart-title">{view.symbol} / USD · last {(history[view.key] ?? []).length} {(history[view.key] ?? []).length === 1 ? "read" : "reads"} this visit</h2>
                 <span className="small muted chart__legend">
                   <i className="legend-line" /> Parallax price <i className="legend-band" /> Refused
                 </span>

@@ -37,7 +37,7 @@ const STEPS: Step[] = [
     guardMessage: "Ready · oracle = Parallax",
     narrative:
       "Three demo feeds price DUSTRY at its real $1.06, and Parallax stores that as its baseline. Lenders put 1,000,000 DUSDC in each pool. The attacker locks 12,500 DUSTRY (about $13,250) in both, which honestly lets them borrow about $9,937.",
-    matches: ["All three feeds", "baseline", "Lenders put", "The attacker locks"],
+    matches: ["All three feeds", "stores a $1.06 baseline", "Lenders put", "The attacker locks"],
   },
   {
     label: "Push price",
@@ -358,7 +358,7 @@ export function Replay() {
               </div>
               <div>
                 <dt>Most it would lend</dt>
-                <dd>{accepted ? `$${fmt(Math.round(COLLATERAL * REAL_PRICE * CF))}` : "0 · paused"}</dd>
+                <dd>{accepted ? `$${fmt(Math.floor(COLLATERAL * REAL_PRICE * CF))}` : "0 · paused"}</dd>
               </div>
               <div>
                 <dt>Owed to the pool</dt>

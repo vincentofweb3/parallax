@@ -1,5 +1,14 @@
 # Parallax
 
+[![CI](https://github.com/vincentofweb3/parallax/actions/workflows/ci.yml/badge.svg)](https://github.com/vincentofweb3/parallax/actions/workflows/ci.yml)
+[![Deploy to testnet](https://github.com/vincentofweb3/parallax/actions/workflows/deploy-testnet.yml/badge.svg)](https://github.com/vincentofweb3/parallax/actions/workflows/deploy-testnet.yml)
+[![Keeper](https://github.com/vincentofweb3/parallax/actions/workflows/keeper.yml/badge.svg)](https://github.com/vincentofweb3/parallax/actions/workflows/keeper.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0f8b7a.svg)](LICENSE)
+[![Network: Stellar testnet](https://img.shields.io/badge/network-testnet-0f8b7a.svg)](https://stellar.expert/explorer/testnet/contract/CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q)
+
+**Live app: [parallax-2neb.vercel.app](https://parallax-2neb.vercel.app/)** · reads the real
+contracts on Stellar testnet from your browser, no wallet needed.
+
 **A price guard for Stellar lending pools.** Parallax is a Soroban contract that
 sits between a lending pool and several price oracles. It speaks SEP-40, so a
 pool calls it exactly as it would call a single oracle, but behind that one call
@@ -12,6 +21,60 @@ borrows instead of lending against a fake number.
 > with real funds.
 
 Built for **Stellar Hacks: Full Orbit**.
+
+---
+
+## Judges guide
+
+Ten minutes is enough to see all of it. Everything below runs against contracts
+that are live on Stellar testnet.
+
+**Parallax in three sentences.** A lending pool needs a price to decide how much
+someone may borrow. If that one price is pushed, the pool lends against a fake
+number, which is how a Stellar pool lost about $10.2M in February. Parallax asks
+three independent oracles instead of one, takes the middle answer, and gives
+**no price at all** when they disagree, go stale or jump too far, so the pool
+pauses instead of being drained.
+
+### A walk through the app
+
+| Stop | Open | What to look at |
+|---|---|---|
+| 1 | [Overview](https://parallax-2neb.vercel.app/#/) | The eight-second loop shows the attack side by side: the pool on one feed empties, the pool on Parallax keeps every token. |
+| 2 | [Live feeds](https://parallax-2neb.vercel.app/#/feeds) | Real prices from Reflector, RedStone and Chainlink right now, each source's age and distance from the median, and the four checks the contract ran. Press **Push RedStone 6% off** or **Let Chainlink go stale** to watch the guard react (a simulation in the page; it never touches the contract). |
+| 3 | [Attack replay](https://parallax-2neb.vercel.app/#/replay) | The February attack, rebuilt on testnet in eleven steps. Every step links to its real transaction, so you can check each claim on stellar.expert. Watch step 7 (the pushed feed is dropped) and step 10 (two pushed feeds are still refused). |
+| 4 | [Integrate](https://parallax-2neb.vercel.app/#/integrate) | How a pool switches: one oracle address, no code changes. Press **Use Blend's testnet pool** under *Check a pool* to read a real Blend pool and see which oracle it trusts. |
+| 5 | [Docs](https://parallax-2neb.vercel.app/#/docs) | The exact rules, thresholds and events, plus an honest list of what's built and what's demo. |
+
+The moon or sun button at the top right switches dark and light mode.
+
+### What to know
+
+- **It's one drop-in address.** Parallax speaks SEP-40, the oracle interface
+  Blend pools already call, so a pool uses it by setting one address when it is
+  created.
+- **Five checks on every read:** read every source, normalise, drop stale reads,
+  take the median, then check the spread and the jump from a stored baseline.
+  Fail any of them and the answer is "no price", with an on-chain event that
+  says why.
+- **One bad feed is ignored; two bad feeds are refused.** A single pushed feed
+  sits far from the median and is dropped. If two are pushed together, the
+  100x jump from the stored baseline stops it.
+- **Nobody can quietly change it.** Settings change only after a 24-hour
+  timelock that anyone can see on chain, and there is no upgrade function.
+- **What's real and what's demo.** The guard and its reads of Reflector,
+  RedStone and Chainlink are live on testnet. The attack replay uses demo feeds
+  and demo tokens with no value, because you can't push a real oracle. There is
+  no third-party audit yet; [`AUDIT.md`](AUDIT.md) is our own review.
+
+### Where the code is
+
+| Look at | For |
+|---|---|
+| [`contracts/parallax/src`](contracts/parallax/src) | The guard: the checks, the three oracle readers, the timelock |
+| [`contracts/parallax/src/test.rs`](contracts/parallax/src/test.rs) | 36 of the 41 guard tests, including the attack replay (`cargo test replay`); the other 5 are in `math.rs` |
+| [`deployments/testnet.json`](deployments/testnet.json) | Every contract address and transaction hash |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the pieces fit, with a diagram |
 
 ---
 
@@ -119,7 +182,7 @@ docs/             Oracle addresses and where each was checked.
 | Part | State |
 |---|---|
 | Guard contract, all checks, timelock | Built and tested (41 tests) |
-| Reads of Reflector, RedStone, Chainlink | Built; live on testnet after the deploy below |
+| Reads of Reflector, RedStone, Chainlink | Live on testnet (see the addresses below) |
 | Attack replay | Runs on testnet with demo feeds and demo tokens (DUSTRY, DUSDC) that have no value |
 | Web app | Reads the deployed guard over RPC; falls back to clearly labelled demo data when nothing is deployed or RPC is unreachable |
 | Chainlink coverage | Only BTC/USD exists on Stellar testnet today |
@@ -128,7 +191,7 @@ docs/             Oracle addresses and where each was checked.
 
 ## How to run
 
-**The web app, one command** (Node 22.12+):
+**The web app, one command** (Node 22.12+), or use the [live app](https://parallax-2neb.vercel.app/):
 
 ```bash
 npm install && npm run dev
