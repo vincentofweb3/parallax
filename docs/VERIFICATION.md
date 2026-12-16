@@ -1,0 +1,45 @@
+# Verification log
+
+What was checked, when, and what came out. Times are UTC. Every testnet run
+uses a fresh throwaway key funded by Friendbot. Links open the GitHub Actions
+run or the transaction on stellar.expert, so each line can be checked again.
+
+## 2026-12-16
+
+| Time | Check | Result | Proof |
+|---|---|---|---|
+| 07:15 | February attack against Blend's own pool contracts, on testnet | Pool on one feed: 950,000 of 1,000,000 DUSDC borrowed against $13,250 of collateral. Pool on Parallax: the same borrow fails with Blend error 1205; an honest 9,000 DUSDC loan goes through; with two feeds pushed Parallax refuses, borrowing stops and repaying works | [Run 49742093567](https://github.com/vincentofweb3/parallax/actions/runs/49742093567), [drain](https://stellar.expert/explorer/testnet/tx/7d1f9ccf175316038d51ad7c2c26656006fd8fe03afb7dda9d2110ea5bd38f5b), [outlier dropped](https://stellar.expert/explorer/testnet/tx/29993483d4b02a4f0fd91d0060a14d420262b23e32899e32a5b267ec89eaac65), [refusal](https://stellar.expert/explorer/testnet/tx/ad2229d0e29d7e92834c8d89c1175ee9ca7a502d79a712993be5fc5ec59e2ee3) |
+| 07:15 | Blend wasm used on testnet matches what Blend deployed | Pool `a41fc53d…`, pool factory `31328050…`, backstop `c1f4502a…`, emitter `438a5528…` match Blend's testnet deployment; the script checks `vendor/blend/SHA256SUMS` before uploading | [`vendor/blend/README.md`](../vendor/blend/README.md) |
+| 07:15 | CI on commit `c9b7226` | fmt, clippy, 44 contract tests (41 guard and math, 3 against Blend's pool wasm), 1 mock oracle test, 22 client tests, 3 keeper tests, typecheck and build all pass | [Run 49742049328](https://github.com/vincentofweb3/parallax/actions/runs/49742049328) |
+| 02:59 | Keeper, first scheduled run | Success. GitHub runs schedules on a best-effort basis: this was the only scheduled run in the first 20 hours (AUDIT F-02) | [Run 49706206361](https://github.com/vincentofweb3/parallax/actions/runs/49706206361) |
+
+## 2026-12-15
+
+| Time | Check | Result | Proof |
+|---|---|---|---|
+| 07:21 | Keeper pass on the live guard | BTC, ETH, XLM and XLM by token contract all accepted from agreeing oracles | [Run 49487271901](https://github.com/vincentofweb3/parallax/actions/runs/49487271901) |
+| 06:10 | Keeper pass on the live guard | All four assets accepted | [Run 49477033866](https://github.com/vincentofweb3/parallax/actions/runs/49477033866) |
+| Day | Every page of the live app in light and dark mode, desktop and phone widths | All pages load and read testnet; ten layout fixes made and pushed | [Live app](https://parallax-2neb.vercel.app/) |
+
+## 2026-12-14
+
+| Time | Check | Result | Proof |
+|---|---|---|---|
+| 19:24 | Keeper pass after the per-source staleness fix | All four assets accepted | [Run 49372186453](https://github.com/vincentofweb3/parallax/actions/runs/49372186453) |
+| Evening | February attack against two demo pools (`mini-lend`), on testnet | Pool on one feed drained of 1,000,000 DUSDC; pool on Parallax refused the borrow; two pushed feeds refused | [Drain](https://stellar.expert/explorer/testnet/tx/777981ab1e129919c26398f84d3f11e171ba2ab7d29200a3b64bf3bc15bded6e), [outlier dropped](https://stellar.expert/explorer/testnet/tx/e77c62d87e3225017206b23f64454880315aa0131d2498221e5134945e1f62bd), [refusal](https://stellar.expert/explorer/testnet/tx/fe6eb9c10b73675073cd5eaac53c95483dfc21c03307e96a4cea820f377f67d8) |
+| Evening | Live guard deployed over Reflector, RedStone and Chainlink | Baselines stored for all four assets | [`CBDGGM…AK3Q`](https://stellar.expert/explorer/testnet/contract/CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q) |
+
+## How to repeat these
+
+- **Tests, no network:** `cargo test --workspace` and `npm test`.
+- **Blend replay, no network:** `cargo test -p parallax blend`.
+- **On testnet:** run the **Deploy to testnet** or **Blend replay on testnet**
+  workflow from the Actions tab, or `./scripts/deploy-testnet.sh` locally.
+
+## Not verified
+
+- No third-party audit (see [`AUDIT.md`](../AUDIT.md) for the internal review).
+- Nothing is deployed on mainnet.
+- The attacks use demo feeds and demo tokens with no value, because a real
+  oracle can't be pushed on purpose.
+- Testnet oracles publish testnet prices, which can drift from market prices.

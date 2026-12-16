@@ -6,10 +6,22 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Added
 
-- README: live app link, workflow badges and a judges guide.
+- The February attack replayed against Blend's own pool contracts:
+  `contracts/parallax/src/test/blend.rs` runs it on Blend's published pool,
+  factory, backstop, emitter and Comet wasm (in `vendor/blend`, MIT), and
+  `scripts/blend-testnet.sh` with the **Blend replay on testnet** workflow runs
+  it on testnet. Contract tests: 44.
+- README: live app link, workflow badges, a judges guide, an evidence table and
+  a comparison with Blend's oracle-aggregator.
+- `docs/VERIFICATION.md`, a dated list of checks with their results.
+- AUDIT F-11: in a Blend pool a refusal also blocks liquidations and collateral
+  withdrawals.
 
 ### Changed
 
+- Incident wording: about $10.2M was drained and about $7.3M later frozen, not
+  "lost". AUDIT F-02 is now "partly fixed", because GitHub skips many
+  scheduled runs. The live feeds page says testnet prices aren't market prices.
 - Keeper workflow runs at minutes 7, 22, 37 and 52, away from the busy top of
   the hour; GitHub Actions moved to `checkout`, `setup-node` and
   `upload-artifact` v7, which run on Node 24.

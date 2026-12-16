@@ -282,7 +282,7 @@ export function Docs({ section }: { section: string | null }) {
               <tbody>
                 <tr>
                   <td>Guard contract and checks</td>
-                  <td><span className="status status--ok">Built · 41 tests</span></td>
+                  <td><span className="status status--ok">Built · 44 tests</span></td>
                   <td>Rust, soroban-sdk 30. Tests cover every verdict, the timelock and the attack replay.</td>
                 </tr>
                 <tr>

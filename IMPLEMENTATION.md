@@ -7,10 +7,13 @@ shape of the system; this file describes how it got that shape.
 
 ## 1. The problem it solves
 
-On 22 February 2026 a Blend pool on Stellar priced USTRY from a single oracle
-feed that followed a thin DEX market. The feed went from $1.06 to about $107,
-the attacker borrowed against the inflated collateral, and the pool lost about
-$10.2M. Every pool that reads one oracle has the same exposure.
+On 22 February 2026 the YieldBlox pool on Blend priced USTRY from a single
+Reflector feed that followed a thin DEX market. The feed went from about $1.05
+to about $107 and the attacker borrowed against the inflated collateral. About
+$10.2M was drained; about $7.3M of it (48M XLM) was later frozen on chain.
+Blend's oracle wrapper compared each price only with the previous window, so a
+single large step got through. Every pool that reads one oracle has the same
+exposure.
 
 Parallax is a drop-in SEP-40 price contract. A pool points at Parallax instead
 of one oracle, and Parallax answers only when independent oracles agree and
@@ -156,6 +159,7 @@ is deployed or RPC is unreachable, the app shows demo data and says so.
 |---|---|---|
 | Guard contract (`test.rs`) | 36 | `cargo test -p parallax` |
 | Math (`math.rs`) | 5 | `cargo test -p parallax math` |
+| Against Blend's pool wasm (`test/blend.rs`) | 3 | `cargo test -p parallax blend` |
 | Client: guard port and ScVal | 22 | `npm test -w packages/parallax-js` |
 | Keeper | 3 | `npm test -w services/keeper` |
 
@@ -176,6 +180,14 @@ What the contract tests cover:
 - **The February replay:** the single-feed pool is drained; the Parallax pool
   holds; with two poisoned feeds the baseline pauses the pool; with stale feeds
   the pool pauses.
+- **The same replay against Blend's own pool:** `test/blend.rs` deploys Blend's
+  published pool, pool factory, backstop, emitter and Comet wasm (in
+  `vendor/blend`, hashes checked against Blend's testnet deployment), sets up a
+  pool on one feed and one on Parallax, and runs the attack. The pool on one
+  feed lends out 950,000 of its 1,000,000 DUSDC; the pool on Parallax refuses
+  the same borrow with Blend's own health-factor error and still allows an
+  honest one; with two feeds pushed, borrowing, withdrawing collateral and
+  liquidating all stop and repaying still works.
 
 The client tests check the TypeScript port against the same cases, so the app's
 simulations match the contract.
@@ -215,6 +227,13 @@ baseline refusal pausing the guarded pool.
   value, because Parallax keeps no history.
 - Chainlink decimals can't be read on chain, so they are taken from the source
   settings when an asset is added.
+- An asset needs at least two sources. A long-tail token that only one oracle
+  prices can't be guarded until a second source exists.
+- In a Blend pool, a refusal pauses borrows, collateral withdrawals and
+  liquidations for that asset; repaying still works (AUDIT F-11).
+- A Blend pool's oracle is fixed when the pool is created, so existing pools
+  can't switch to Parallax; new pools can.
+- Testnet oracles publish testnet prices, which can drift from market prices.
 
 ## 8. Path to mainnet
 

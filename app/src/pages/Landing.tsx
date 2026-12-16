@@ -199,7 +199,7 @@ export function Landing() {
       <section className="section section--alt">
         <div className="wrap">
           <p className="eyebrow eyebrow--muted">Why it exists</p>
-          <h2>In February, one bad price cost a Stellar lending pool about $10.2M.</h2>
+          <h2>In February, one bad price let an attacker drain about $10.2M from a Stellar lending pool.</h2>
           <div className="grid-auto why" style={{ ["--min" as string]: "280px" }}>
             <Reveal as="article" className="card card--hover">
               <div className="mono small muted">01 · One source</div>
@@ -332,7 +332,7 @@ export function Landing() {
           <h2>Everything another team needs to adopt it</h2>
           <div className="grid-auto adopt" style={{ ["--min" as string]: "230px" }}>
             {[
-              ["Soroban contract", "One SEP-40 call from any contract. Rust source and 41 tests in the repo."],
+              ["Soroban contract", "One SEP-40 call from any contract. Rust source and 44 tests in the repo, including the attack against Blend's own pool."],
               ["TypeScript client", "Read prices, reports and refusal events from a dapp or a bot."],
               ["Keeper service", "Stores baselines on schedule and keeps a history of every refusal."],
               ["AGENTS.md + SKILL.md", "So coding agents can integrate it too."],

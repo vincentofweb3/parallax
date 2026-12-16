@@ -6,6 +6,11 @@ Parallax is hackathon software deployed on Stellar **testnet** only. It has had
 an internal review ([`AUDIT.md`](AUDIT.md)) but no independent audit. Don't use
 it to secure real funds.
 
+Two things an integrator should know before anything else: in a Blend pool, a
+refusal also pauses liquidations and collateral withdrawals for that asset
+(repaying still works; see F-11 in `AUDIT.md`), and the jump check needs
+someone to call `checkpoint` regularly (F-02, F-07).
+
 ## Supported versions
 
 | Version | Supported |

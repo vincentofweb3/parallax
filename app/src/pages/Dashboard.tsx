@@ -306,6 +306,12 @@ export function Dashboard() {
           )}
           {state.error && state.mode === "live" && <span className="small" style={{ color: "var(--drift)" }}>Last read failed: {state.error}</span>}
         </div>
+        {state.mode === "live" && (
+          <p className="small muted">
+            These are the oracles' testnet feeds. Testnet prices can drift from market prices, and the guard judges them
+            by the same rules it would use on mainnet.
+          </p>
+        )}
       </header>
 
       {state.loading && !view ? (

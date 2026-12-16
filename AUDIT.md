@@ -46,7 +46,7 @@ Severity follows the usual scale: Critical, High, Medium, Low, Informational.
 | ID | Severity | Title | Status |
 |---|---|---|---|
 | F-01 | Medium | One staleness limit for every source made the live guard refuse every asset | Fixed |
-| F-02 | Low | The keeper workflow never ran, so baselines weren't kept | Fixed |
+| F-02 | Low | The keeper workflow never ran, so baselines weren't kept | Partly fixed |
 | F-03 | Low | A source that uses up the transaction's CPU budget can make reads fail | Acknowledged |
 | F-04 | Low | Changing the admin is one step | Acknowledged |
 | F-05 | Low | Chainlink decimals can't be checked on chain | Acknowledged |
@@ -54,6 +54,8 @@ Severity follows the usual scale: Critical, High, Medium, Low, Informational.
 | F-07 | Informational | The jump check is skipped while the baseline is older than `baseline_max_age` | By design |
 | F-08 | Informational | The timelock itself can be lowered, through the timelock | By design |
 | F-09 | Informational | Real moves larger than `max_jump_bps` are refused until the baseline catches up | By design |
+| F-10 | Informational | The integration page's attack simulation compared unscaled prices | Fixed |
+| F-11 | Low | In a Blend pool, a refusal also blocks liquidations and collateral withdrawals | Acknowledged |
 | F-10 | Informational | The integration page's attack simulation compared unscaled prices | Fixed |
 
 ### F-01: One staleness limit for every source made the live guard refuse every asset (Medium, fixed)
@@ -76,7 +78,7 @@ heartbeats. Test: `each_source_can_have_its_own_staleness_limit`. After the
 redeploy, all four live assets stored a baseline and a keeper pass accepted
 them.
 
-### F-02: The keeper workflow never ran, so baselines weren't kept (Low, fixed)
+### F-02: The keeper workflow never ran, so baselines weren't kept (Low, partly fixed)
 
 **What happened.** `.github/workflows/keeper.yml` used `hashFiles()` in a
 job-level `if`, which GitHub Actions doesn't allow there, so the workflow failed
@@ -85,8 +87,16 @@ before any step.
 **Impact.** Without checkpoints the baseline ages past `baseline_max_age` and
 the jump check (P3) is skipped. See F-07.
 
-**Fix.** The check moved into a step whose output gates the later steps. The
-keeper now runs every 15 minutes.
+**Fix.** The check moved into a step whose output gates the later steps, and
+the schedule moved to minutes 7, 22, 37 and 52, away from the busy top of the
+hour. The workflow now succeeds, and its first scheduled run was at
+2026-12-16 02:59 UTC.
+
+**Why only partly.** GitHub runs scheduled workflows on a best-effort basis and
+skips many of them, so "every 15 minutes" is the request, not what happens: in
+the first 20 hours one scheduled run fired. A pool that relies on the jump
+check needs a keeper it runs itself (`services/keeper`), with this workflow as a
+backup.
 
 ### F-03: A source that uses up the transaction's CPU budget can make reads fail (Low, acknowledged)
 
@@ -159,18 +169,39 @@ The web app's attack simulation computed the deviation from display values
 instead of the 7-decimal values the contract uses. Display only, no contract
 impact. Fixed by computing it with `deviationBps(toScaled(...))`.
 
+### F-11: In a Blend pool, a refusal also blocks liquidations and collateral withdrawals (Low, acknowledged)
+
+**What happens.** Blend v2's pool calls `lastprice` and unwraps the result, so
+when Parallax answers `None` every pool action that needs that asset's price
+fails: borrowing, withdrawing collateral and liquidating. Repaying doesn't need
+a price and still works. `blend_pool_on_parallax_pauses_when_two_feeds_are_pushed`
+in `contracts/parallax/src/test/blend.rs` shows all three against Blend's own
+pool wasm.
+
+**Impact.** While the sources disagree, unhealthy positions in that asset can't
+be liquidated, so a long refusal during a real crash could leave bad debt. A
+wrong price would be worse, which is why Parallax refuses, but the pause has a
+cost.
+
+**What limits it.** A refusal lasts only while the sources disagree or the
+price is outside `max_jump_bps` of the baseline. A checkpoint every
+`resolution` walks the baseline toward a real move (F-09), and the admin can
+widen `max_jump_bps` through the timelock. A pool's risk team should pick
+`max_jump_bps` and the checkpoint rate with this in mind.
+
 ## 4. Checks run
 
 | Check | Result |
 |---|---|
 | `cargo fmt --all -- --check` | Clean |
 | `cargo clippy --all-targets -- -D warnings` | Clean |
-| `cargo test --workspace` | 41 guard and math tests pass, plus the mock oracle's test |
+| `cargo test --workspace` | 44 guard, math and Blend tests pass, plus the mock oracle's test |
 | `npm test` | 22 client and 3 keeper tests pass |
 | `npm run typecheck` | No errors |
 | `npm audit` | 0 vulnerabilities |
 | Secret scan of the full git history (Stellar secret seeds, private keys, API keys) | Nothing found |
 | Live testnet run | All four assets accepted; attack replay recorded on chain |
+| Replay against Blend's own pool wasm | Pool on one feed drained; pool on Parallax refuses the same borrow; two pushed feeds pause the pool |
 
 Release builds keep `overflow-checks = true`.
 

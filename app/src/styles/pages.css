@@ -610,7 +610,17 @@
 }
 
 .dash__top {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+/* Keep the five source columns in view at laptop widths. */
+.dash__side table.data th,
+.dash__side table.data td {
+  padding-inline: 14px;
+}
+.dash__side table.data th:first-child,
+.dash__side table.data td:first-child {
+  padding-left: 22px;
 }
 
 .dash__mid {

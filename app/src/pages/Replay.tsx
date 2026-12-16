@@ -9,6 +9,16 @@ import { useInterval } from "../lib/hooks";
 import { REPO_URL, deployment, explorer, network, short } from "../lib/network";
 import { href } from "../lib/router";
 
+/** The replay against Blend's own pool, recorded by scripts/blend-testnet.sh. */
+interface BlendRecord {
+  wasmHashes: { pool: string };
+  parallax: string;
+  naivePool: string;
+  guardedPool: string;
+  transactions: { step: string; hash: string; ok: boolean; note: string }[];
+}
+const blend = ((deployment as unknown as { blend?: BlendRecord } | null)?.blend ?? null) as BlendRecord | null;
+
 const POOL = 1_000_000;
 const COLLATERAL = 12_500;
 const REAL_PRICE = 1.06;
@@ -428,6 +438,36 @@ export function Replay() {
             )}
           </div>
         </section>
+
+        {blend && (
+          <section className="panel" aria-labelledby="blend-title">
+            <div className="panel__head">
+              <h2 id="blend-title">The same attack on Blend's own pool</h2>
+              <span className="small muted">Blend's published pool contracts, on testnet</span>
+            </div>
+            <div className="panel__body">
+              <p className="muted-2">
+                Two pools built from the pool code Blend deployed on testnet (wasm{" "}
+                <span className="mono">{blend.wasmHashes.pool.slice(0, 12)}…</span>), with demo tokens that have no value.
+                One reads the pushed feed alone, the other reads Parallax.
+              </p>
+              <ul className="txs">
+                {blend.transactions.map((t) => (
+                  <li key={t.step}>
+                    <span className={t.hash ? "is-ok" : "is-bad"}>{t.hash ? "✓" : "✗"}</span>
+                    <span>{t.step}</span>
+                    <span className="small muted">{t.note}</span>
+                    <TxLink hash={t.hash} />
+                  </li>
+                ))}
+              </ul>
+              <p className="small muted">
+                Pool on one feed <ContractLink id={blend.naivePool} /> · Pool on Parallax <ContractLink id={blend.guardedPool} /> ·
+                Guard <ContractLink id={blend.parallax} />
+              </p>
+            </div>
+          </section>
+        )}
 
         <section className="panel" aria-labelledby="run-title">
           <div className="panel__head">
