@@ -1166,3 +1166,6 @@ fn replay_stale_feeds_pool_pauses() {
         .unwrap();
     assert_eq!(err, mini_lend::Error::OraclePriceUnavailable);
 }
+
+// The same attack against Blend's own pool contracts.
+mod blend;

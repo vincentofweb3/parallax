@@ -1,0 +1,59 @@
+name: Blend replay on testnet
+
+# Run by hand from the Actions tab. Replays the February 2026 attack against
+# two pools running Blend's own contracts (vendor/blend), one on a single
+# feed and one on Parallax, and commits the addresses and transaction hashes
+# to deployments/testnet.json. Uses a throwaway Friendbot-funded key; it
+# doesn't touch the live guard.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-testnet
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI
+        uses: stellar/stellar-cli@v30.0.1
+      - name: Build contracts
+        run: stellar contract build --out-dir wasm
+      - name: Replay against Blend
+        run: ./scripts/blend-testnet.sh
+      - name: Summary
+        if: always()
+        run: |
+          [ -f deployments/testnet.json ] || exit 0
+          {
+            echo "## Blend replay on testnet"
+            echo
+            jq -r '.blend | "Pool on one feed: `\(.naivePool)`", "", "Pool on Parallax: `\(.guardedPool)`", "", "Blend pool wasm: `\(.wasmHashes.pool)`"' deployments/testnet.json || true
+            echo
+            jq -r '.blend.transactions[] | "- \(.step): \(.note) \(if .hash != "" then "[tx](https://stellar.expert/explorer/testnet/tx/\(.hash))" else "" end)"' deployments/testnet.json || true
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: blend-replay-logs
+          path: deployments/logs/
+      - name: Commit the replay record
+        env:
+          COMMIT_NAME: ${{ github.actor }}
+          COMMIT_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+        run: |
+          git config user.name "$COMMIT_NAME"
+          git config user.email "$COMMIT_EMAIL"
+          git add deployments/testnet.json
+          git commit -m "Record the Blend replay on testnet" || echo "No changes"
+          git push

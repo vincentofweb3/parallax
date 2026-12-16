@@ -10,7 +10,8 @@
 #      testnet feeds of Reflector, RedStone and Chainlink, and also guards
 #      native XLM by its token contract, the way a Blend pool asks for it;
 #   4. runs ./scripts/replay-testnet.sh, which re-creates the February 2026
-#      attack against two demo pools on testnet;
+#      attack against two demo pools on testnet, and ./scripts/blend-testnet.sh,
+#      which replays it against two pools running Blend's own contracts;
 #   5. writes every address and transaction hash to deployments/testnet.json.
 #
 # Needs: stellar (CLI 23+), jq, and Rust with the wasm32v1-none target.
@@ -135,5 +136,6 @@ jq -c '.live.assets[]' "$OUT" | while read -r a; do
 done
 
 "$ROOT/scripts/replay-testnet.sh"
+"$ROOT/scripts/blend-testnet.sh"
 
 say "Done. Addresses and transaction hashes are in deployments/$NETWORK.json"
