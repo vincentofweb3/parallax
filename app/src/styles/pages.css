@@ -1026,14 +1026,20 @@
   margin-top: 20px;
 }
 
+/* Two columns that read top to bottom, so the steps stay in order. */
 .txs--cols {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: block;
+  columns: 2;
   column-gap: 32px;
+}
+
+.txs--cols li {
+  break-inside: avoid;
 }
 
 @media (max-width: 980px) {
   .txs--cols {
-    grid-template-columns: minmax(0, 1fr);
+    columns: 1;
   }
 }
 
