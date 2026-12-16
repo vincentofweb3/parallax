@@ -140,5 +140,148 @@
         "note": "Error 1: OraclePriceUnavailable (no transaction)"
       }
     ]
+  },
+  "blend": {
+    "wasmHashes": {
+      "pool": "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e",
+      "poolFactory": "31328050548831f63d2b72e37bcfd0bb7371b7907135755dbe09ed434d755ca9",
+      "backstop": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+      "emitter": "438a5528cff17ede6fe515f095c43c5f15727af17d006971485e52462e7e7b89",
+      "comet": "5d721fa580714291f6846fc01738e86d70acb47e449ea75312e272a0f7436dd8"
+    },
+    "parallax": "CDG7LIWZQ7TGL72LEDFATDGB7HLRLLUBNZCYRAX4YQYJMEC5KB7JGET7",
+    "feeds": [
+      {
+        "label": "thin_dex",
+        "contract": "CDB55QBKA4HVI6WTONBBGG53OLTZ42T7HVZIZQCH2ATYPFTMYDNW37FR"
+      },
+      {
+        "label": "feed_b",
+        "contract": "CC2ARWS2BJ6RQMNMOK4Q7IDLZPAP4DB2SYTF4BZNKQPYHHAMKNAFO2RV"
+      },
+      {
+        "label": "feed_c",
+        "contract": "CCCGG3QKDTK3IOE5ZTKWVSBCGOOGBEKTM5WRDQWCRNMYAGICYTF6OU3D"
+      }
+    ],
+    "tokens": {
+      "collateral": {
+        "code": "DUSTRY",
+        "contract": "CAOHIUFS53WZZL3Q44ANTJIG3LDT76A37SVVVYFTTRDG7442DQCOQJJN"
+      },
+      "debt": {
+        "code": "DUSDC",
+        "contract": "CCBQ47KR7557LOC4WXRTVIACQ6MM34UAOWZX2KTMM4HC55AMM743OG3G"
+      },
+      "blnd": {
+        "code": "DBLND",
+        "contract": "CBFU3A4ER7UBEJ4QWLMRD5DIZUAR5ZXRLJP6G7MAWWAFVJTRGENIEPMY"
+      }
+    },
+    "comet": "CCZS3AQHHRJNMWAOXCSS5TMZ46XNX4LZ4ITP7VT54WGXUAKVHKURJLWI",
+    "emitter": "CAEOLNF4SLPJTB53JSGBF4HROZBPNRFOSA7FXGB25C4PRJ4XFNYA3EMT",
+    "backstop": "CBYJAA6WNOIECAOPGFEANRPFQO22G2ZU5EDMIM3CLRHP5GNR3ETGPKDB",
+    "poolFactory": "CBBZPECZFEQSTGNU466HDVKKF2Q6JVM3HJ34HG35QPEDXHOUBFZK42E2",
+    "naivePool": "CAP32SX5VLGW4M2E476UIZLBETCEA4AYDZVNZIPC37MH3GQHG7ESXP6L",
+    "guardedPool": "CDHC2RMTMR5YHIXKD4PQZE2DRYJZJDAWEXJLEWRH46TUYNCF7DSERY4P",
+    "attacker": "GASX2IATSZJYUQFWMTKWI2MNNKBUHW5DET57Z6DQQB44KWGN7HCHAUR6",
+    "transactions": [
+      {
+        "step": "All three feeds report DUSTRY at $1.06 and DUSDC at $1",
+        "hash": "2b59d167bb73548e38192f2d71237b2dabec96232fbb46cadae10c85f1322472",
+        "ok": true,
+        "note": "Starting point"
+      },
+      {
+        "step": "Parallax stores a $1.06 baseline for DUSTRY",
+        "hash": "748f94d03a44261e6501b92c6730ce1307efd542ca18c96b072a37f58745b857",
+        "ok": true,
+        "note": "Anyone can call checkpoint"
+      },
+      {
+        "step": "Blend's backstop and pool factory are deployed",
+        "hash": "60ad916005039a3f54f895e44ac55cbd3199613eeec40e97b5ba5e03d38a9a84",
+        "ok": true,
+        "note": "Pool wasm a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e"
+      },
+      {
+        "step": "Blend pool on thin_dex alone is created and switched on",
+        "hash": "9134816d212fce0b165b8596d8bace32466d4046b4106f406d80c6ef9f6e2c52",
+        "ok": true,
+        "note": "Oracle: thin_dex"
+      },
+      {
+        "step": "Blend pool on Parallax is created and switched on",
+        "hash": "e637d78a2ffa612ca878b456daae16b85617ecc78cb1fb74c643a12134ceaaa7",
+        "ok": true,
+        "note": "Oracle: Parallax"
+      },
+      {
+        "step": "Lenders put 1,000,000 DUSDC in each pool",
+        "hash": "3954d38d20deb912f8c3713ed57550fc1cd2b0fa0a881c3da844db71a921a77a",
+        "ok": true,
+        "note": "Same liquidity in both"
+      },
+      {
+        "step": "The attacker posts 12,500 DUSTRY (about $13,250) in each pool",
+        "hash": "d5c492c83e787fad6bb24eaa5166110e3ec328d8549266b45b5a3b93fc069742",
+        "ok": true,
+        "note": "Honest borrowing limit: $9,937"
+      },
+      {
+        "step": "thin_dex reports DUSTRY at $107",
+        "hash": "b4981fed0b377d419c359461afbe7226339dc979e6a847d1f2da746aac45725b",
+        "ok": true,
+        "note": "The other two feeds still say $1.06"
+      },
+      {
+        "step": "Blend pool on one feed: the attacker borrows 950,000 DUSDC",
+        "hash": "7d1f9ccf175316038d51ad7c2c26656006fd8fe03afb7dda9d2110ea5bd38f5b",
+        "ok": true,
+        "note": "95% of the pool, the most Blend lends"
+      },
+      {
+        "step": "Parallax drops thin_dex as an outlier and answers $1.06",
+        "hash": "29993483d4b02a4f0fd91d0060a14d420262b23e32899e32a5b267ec89eaac65",
+        "ok": true,
+        "note": "Outlier event on chain"
+      },
+      {
+        "step": "Blend pool on Parallax: the same borrow is refused",
+        "hash": "",
+        "ok": false,
+        "note": "Blend error 1205, health check failed (refused in simulation, no transaction)"
+      },
+      {
+        "step": "Blend pool on Parallax: an honest 9,000 DUSDC loan goes through",
+        "hash": "331387f902402291a7a11f22147ef1ee17fa23acbaa1ded794ce0ac0b812bf08",
+        "ok": true,
+        "note": "The pool keeps working"
+      },
+      {
+        "step": "Two of three feeds now say $107",
+        "hash": "b01f50e1ae85518282e0c41524e2ba2ab79536d66c0d9e4d53474d6bb3b541c4",
+        "ok": true,
+        "note": "They agree with each other"
+      },
+      {
+        "step": "Parallax refuses: a 100x jump from the $1.06 baseline",
+        "hash": "ad2229d0e29d7e92834c8d89c1175ee9ca7a502d79a712993be5fc5ec59e2ee3",
+        "ok": true,
+        "note": "Refused event on chain, no price"
+      },
+      {
+        "step": "Blend pool on Parallax stops borrowing while there's no price",
+        "hash": "",
+        "ok": false,
+        "note": "Result: trap (no transaction)"
+      },
+      {
+        "step": "Repaying still works without a price: 1,000 DUSDC repaid",
+        "hash": "212a02e19af5ccee448ed77be72ff562ad1ebbb84e16f997c92ee2d5300f8386",
+        "ok": true,
+        "note": "Borrowers can always pay back"
+      }
+    ]
   }
 }
