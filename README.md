@@ -228,6 +228,8 @@ docs/             Oracle addresses and where each was checked.
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup, the checks every change passes, rules for changes |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |
 | [`docs/oracles.md`](docs/oracles.md) | Oracle contract addresses on testnet and mainnet, with sources |
+| [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Dated checks with links to each run and transaction |
+| [`docs/DEMO.md`](docs/DEMO.md) | The demo video script, scene by scene |
 
 ### What's live and what's demo
 
