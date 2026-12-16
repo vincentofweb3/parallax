@@ -335,6 +335,8 @@ throwaway key. Both pools are built from Blend's published pool contracts
 ([`vendor/blend`](vendor/blend), hashes checked against Blend's own testnet
 deployment) with demo tokens DUSTRY, DUSDC and DBLND that have no value.
 
+![The Blend replay on the app's attack replay page](docs/screenshots/replay-blend.png)
+
 | Contract | Address |
 |---|---|
 | Blend pool on `thin_dex` alone | [`CAP32SX5VLGW4M2E476UIZLBETCEA4AYDZVNZIPC37MH3GQHG7ESXP6L`](https://stellar.expert/explorer/testnet/contract/CAP32SX5VLGW4M2E476UIZLBETCEA4AYDZVNZIPC37MH3GQHG7ESXP6L) |
