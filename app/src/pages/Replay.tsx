@@ -17,6 +17,11 @@ interface BlendRecord {
   guardedPool: string;
   transactions: { step: string; hash: string; ok: boolean; note: string }[];
 }
+/** Shortens hashes in a recorded note and says plainly why a step has no transaction. */
+function blendNote(t: { hash: string; note: string }): string {
+  if (!t.hash && t.note.includes("trap")) return "No price, so Blend can't value the loan (no transaction)";
+  return t.note.replace(/\b([0-9a-f]{12})[0-9a-f]{52}\b/g, "$1…");
+}
 const blend = ((deployment as unknown as { blend?: BlendRecord } | null)?.blend ?? null) as BlendRecord | null;
 
 const POOL = 1_000_000;
@@ -439,36 +444,6 @@ export function Replay() {
           </div>
         </section>
 
-        {blend && (
-          <section className="panel" aria-labelledby="blend-title">
-            <div className="panel__head">
-              <h2 id="blend-title">The same attack on Blend's own pool</h2>
-              <span className="small muted">Blend's published pool contracts, on testnet</span>
-            </div>
-            <div className="panel__body">
-              <p className="muted-2">
-                Two pools built from the pool code Blend deployed on testnet (wasm{" "}
-                <span className="mono">{blend.wasmHashes.pool.slice(0, 12)}…</span>), with demo tokens that have no value.
-                One reads the pushed feed alone, the other reads Parallax.
-              </p>
-              <ul className="txs">
-                {blend.transactions.map((t) => (
-                  <li key={t.step}>
-                    <span className={t.hash ? "is-ok" : "is-bad"}>{t.hash ? "✓" : "✗"}</span>
-                    <span>{t.step}</span>
-                    <span className="small muted">{t.note}</span>
-                    <TxLink hash={t.hash} />
-                  </li>
-                ))}
-              </ul>
-              <p className="small muted">
-                Pool on one feed <ContractLink id={blend.naivePool} /> · Pool on Parallax <ContractLink id={blend.guardedPool} /> ·
-                Guard <ContractLink id={blend.parallax} />
-              </p>
-            </div>
-          </section>
-        )}
-
         <section className="panel" aria-labelledby="run-title">
           <div className="panel__head">
             <h2 id="run-title">Run it yourself</h2>
@@ -500,6 +475,36 @@ export function Replay() {
           </div>
         </section>
       </div>
+
+      {blend && (
+        <section className="panel replay__blend" aria-labelledby="blend-title">
+          <div className="panel__head">
+            <h2 id="blend-title">The same attack on Blend's own pool</h2>
+            <span className="small muted">Blend's published pool contracts, on testnet</span>
+          </div>
+          <div className="panel__body">
+            <p className="muted-2">
+              Two pools built from the pool code Blend deployed on testnet (wasm{" "}
+              <span className="mono">{blend.wasmHashes.pool.slice(0, 12)}…</span>), with demo tokens that have no value.
+              One reads the pushed feed alone, the other reads Parallax.
+            </p>
+            <ul className="txs txs--cols">
+              {blend.transactions.map((t) => (
+                <li key={t.step}>
+                  <span className={t.hash ? "is-ok" : "is-bad"}>{t.hash ? "✓" : "✗"}</span>
+                  <span>{t.step}</span>
+                  <span className="small muted">{blendNote(t)}</span>
+                  <TxLink hash={t.hash} />
+                </li>
+              ))}
+            </ul>
+            <p className="small muted">
+              Pool on one feed <ContractLink id={blend.naivePool} /> · Pool on Parallax <ContractLink id={blend.guardedPool} /> ·
+              Guard <ContractLink id={blend.parallax} />
+            </p>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

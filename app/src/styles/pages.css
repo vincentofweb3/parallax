@@ -1022,6 +1022,21 @@
   gap: 20px;
 }
 
+.replay__blend {
+  margin-top: 20px;
+}
+
+.txs--cols {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 32px;
+}
+
+@media (max-width: 980px) {
+  .txs--cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .narrative {
   margin: 0;
   font-size: 1.02rem;

@@ -39,7 +39,7 @@ The dated list of checks is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 What is **not** proven: there is no third-party audit, nothing is on mainnet,
 and the attack uses demo tokens with no value. See [What to know](#what-to-know).
 
-![The live feeds page, reading the guard on testnet](docs/screenshots/feeds-dark.png)
+![The live feeds page, reading the guard on testnet](docs/screenshots/feeds-light.png)
 
 ---
 
