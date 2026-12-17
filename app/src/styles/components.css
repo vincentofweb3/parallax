@@ -100,11 +100,6 @@
 .chip--muted {
   color: var(--ink-3);
 }
-.chip--dashed {
-  border-style: dashed;
-  color: var(--ink-3);
-}
-
 .dot {
   width: 7px;
   height: 7px;
@@ -342,26 +337,6 @@
 
 /* ---------------------------------------------------------------- cards */
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  padding: 28px;
-}
-.card--hover {
-  transition:
-    border-color 0.3s,
-    transform 0.3s var(--ease-out),
-    box-shadow 0.3s;
-}
-.card--hover:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow);
-}
-.card--accent {
-  border-color: var(--accent-soft);
-}
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -692,16 +667,6 @@ table.data td.num {
     opacity: 0;
   }
 }
-@keyframes drain {
-  0%,
-  30% {
-    width: 92%;
-  }
-  70%,
-  100% {
-    width: 6%;
-  }
-}
 @keyframes blink {
   0%,
   45% {
@@ -750,9 +715,6 @@ table.data td.num {
     transform: none;
   }
 }
-.rise {
-  animation: rise 0.9s var(--ease-out) both;
-}
 .shake {
   animation: shake 0.6s ease-in-out;
 }
@@ -796,10 +758,9 @@ table.data td.num {
   flex: 1 1 140px;
 }
 .footer nav h2 {
-  font: 600 12px var(--font-body);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  font: 600 14px var(--font-body);
+  letter-spacing: 0;
+  color: var(--ink);
   margin-bottom: 16px;
 }
 .footer ul {
@@ -853,25 +814,6 @@ table.data td.num {
 .page-head .lead {
   margin-top: 14px;
 }
-.section {
-  padding: 88px 0;
-}
-.section--alt {
-  background: var(--bg-deep);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.section h2 {
-  margin-top: 14px;
-  max-width: 780px;
-}
-
-.grid-auto {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 260px)), 1fr));
-  gap: 20px;
-}
-
 .mode-banner {
   display: flex;
   flex-wrap: wrap;

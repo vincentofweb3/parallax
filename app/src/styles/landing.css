@@ -1,0 +1,732 @@
+/* The landing page. One bright thing, the chart recorder in the opening;
+   everything under it stays quiet. Spacing sits on a 4px grid. */
+
+.landing {
+  --hair: color-mix(in srgb, var(--ink) 12%, transparent);
+  --page-bg: var(--bg);
+  --trace: var(--accent);
+  --lie: var(--refused);
+  --figure: "JetBrains Mono", ui-monospace, monospace;
+  font-family: "Archivo Variable", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 28px;
+  letter-spacing: 0.004em;
+  word-spacing: 0.06em;
+}
+[data-theme="dark"] .landing {
+  --ink-3: #8a93a6;
+  --page-bg: #0b0e15;
+  --trace: #2fb3a1;
+  --lie: #ee6655;
+  background: var(--page-bg);
+}
+
+.landing h1,
+.landing h2,
+.landing h3 {
+  font-family: inherit;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.landing h1 {
+  font-size: clamp(40px, min(5.2vw, 8vh), 68px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.landing h2 {
+  font-size: clamp(30px, 3.2vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.landing h3 {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+.landing p {
+  text-wrap: pretty;
+}
+
+.landing .link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s var(--ease-out);
+}
+.landing .link:hover {
+  text-decoration-color: currentColor;
+}
+.landing .link.mono {
+  font-family: var(--figure);
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.landing .btn {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-weight: 500;
+  transition:
+    background-color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    transform 0.15s var(--ease-out);
+}
+.landing .btn:hover {
+  transform: none;
+  box-shadow: none;
+}
+.landing .btn:active {
+  transform: scale(0.98);
+}
+.landing .btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+}
+
+.landing__section {
+  padding-block: clamp(64px, 8vw, 112px);
+}
+.landing__section + .landing__section {
+  padding-top: clamp(16px, 2vw, 32px);
+}
+.landing__split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 20px clamp(32px, 6vw, 80px);
+  align-items: start;
+}
+.prose {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 38rem;
+  color: var(--ink-2);
+}
+.landing__after {
+  margin-top: 20px;
+  color: var(--ink-2);
+}
+
+.landing table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.landing tbody tr,
+.landing tfoot tr {
+  border-top: 1px solid var(--hair);
+}
+.landing tbody tr:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+.landing th,
+.landing td {
+  padding: 16px 24px 16px 0;
+  vertical-align: baseline;
+  font-weight: 400;
+}
+.landing th:last-child,
+.landing td:last-child {
+  padding-right: 0;
+}
+.landing tbody th {
+  font-weight: 500;
+  color: var(--ink);
+}
+.landing td {
+  color: var(--ink-2);
+}
+.landing .is-bad {
+  color: var(--refused);
+}
+
+/* ------------------------------------------------- opening, the recorder */
+
+.opening {
+  display: grid;
+  border-bottom: 1px solid var(--hair);
+}
+.opening__text {
+  grid-area: 1 / 1;
+  z-index: 1;
+  pointer-events: none;
+  /* The space below keeps the text clear of the band along the chart's foot. */
+  padding-block: clamp(40px, 8vh, 88px) 192px;
+}
+.opening__text > div {
+  max-width: 600px;
+  pointer-events: auto;
+}
+.opening .lead {
+  margin-top: 24px;
+  max-width: 34rem;
+  font-size: 19px;
+  line-height: 30px;
+}
+.opening__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.landing .btn--ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+.landing .btn--ghost:hover {
+  background: var(--surface-2);
+}
+
+.recorder {
+  grid-area: 1 / 1;
+  position: relative;
+  min-height: clamp(532px, calc(100svh - 212px), 760px);
+  overflow: hidden;
+}
+.recorder svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.landing .paper {
+  stroke: var(--accent);
+  stroke-opacity: 0.16;
+}
+.landing .paper.is-major {
+  stroke-opacity: 0.5;
+}
+.recorder__band {
+  fill: var(--accent);
+  fill-opacity: 0.14;
+}
+.recorder__rail {
+  stroke: var(--ink);
+  stroke-opacity: 0.16;
+}
+.recorder path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.recorder__feed {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.recorder__lie {
+  stroke: var(--lie);
+  stroke-width: 3;
+}
+.recorder__answer {
+  stroke: var(--trace);
+  stroke-width: 6;
+}
+.recorder text {
+  fill: var(--ink-2);
+  font: 400 14px var(--figure);
+}
+.recorder__pen circle {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.recorder .recorder__pen text {
+  fill: var(--ink);
+  font-size: 15px;
+  text-anchor: middle;
+}
+.recorder__pen.is-off circle {
+  stroke: var(--refused);
+}
+.recorder .recorder__pen.is-off text:not(.recorder__name) {
+  fill: var(--refused);
+}
+.recorder .recorder__scale {
+  fill: var(--ink-3);
+  font-size: 13px;
+}
+.recorder .recorder__pen:not(.is-off) .recorder__standing {
+  fill: var(--ink-3);
+}
+.recorder .recorder__standing {
+  font-size: 13px;
+}
+.recorder .recorder__key {
+  fill: var(--ink-2);
+  font: 400 14px "Archivo Variable", system-ui, sans-serif;
+}
+.recorder__handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.recorder__handle:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.recorder__handle:focus-visible {
+  outline-offset: -4px;
+  border-radius: 50%;
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) minmax(0, 272px);
+  gap: 16px 48px;
+  align-items: center;
+  min-height: 144px;
+  padding-block: 20px;
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: 0 0 0 100vmax var(--surface);
+  clip-path: inset(0 -100vmax);
+}
+[data-theme="dark"] .readout {
+  --surface: #11151f;
+}
+.readout div strong {
+  display: block;
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.readout div strong.is-refused {
+  color: var(--refused);
+}
+.readout__why {
+  max-width: 34rem;
+  color: var(--ink);
+  font-size: 18px;
+}
+.readout__hint {
+  font-size: 14px;
+  line-height: 20px;
+}
+.readout__hint strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------- February, run again */
+
+.rerun {
+  margin-top: 64px;
+}
+.rerun__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 8px clamp(32px, 6vw, 80px);
+  align-items: baseline;
+  padding-bottom: 24px;
+}
+.rerun__intro p {
+  max-width: 38rem;
+  color: var(--ink-2);
+}
+.rerun th[scope="row"] {
+  width: 45.6%;
+}
+.rerun td:last-child {
+  width: 224px;
+  white-space: nowrap;
+}
+.rerun td:last-child > span {
+  display: inline-block;
+  margin-left: 12px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+.rerun__more {
+  margin-top: 20px;
+}
+
+/* --------------------------------------------------- one read, worked out */
+
+.worked {
+  margin-top: 40px;
+}
+.worked__switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.worked__switch button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
+}
+.worked__switch button:hover {
+  color: var(--ink);
+}
+.worked__switch button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.worked table {
+  margin-top: 20px;
+  table-layout: fixed;
+}
+.worked thead td {
+  width: 45.6%;
+  padding: 0;
+}
+.worked thead th {
+  font: 400 15px/24px var(--figure);
+  color: var(--ink-2);
+}
+.worked tbody th > span {
+  display: block;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink-2);
+}
+.worked tbody td {
+  font: 400 15px/28px var(--figure);
+  color: var(--ink);
+}
+.worked tbody .is-bad {
+  color: var(--refused);
+}
+.worked tbody tr:last-child {
+  border-bottom: 0;
+}
+.worked tfoot tr {
+  border-top: 2px solid var(--ink);
+}
+.worked tfoot th {
+  font-weight: 500;
+}
+.worked tfoot strong {
+  margin-right: 20px;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.worked tfoot strong.is-bad {
+  color: var(--refused);
+}
+
+/* ----------------------------------------------------- how far a lie gets */
+
+.reach {
+  margin: 32px 0 0;
+}
+.reach figcaption {
+  color: var(--ink-2);
+}
+.reach__plot {
+  position: relative;
+  margin-top: 24px;
+  touch-action: pan-y;
+}
+.reach svg {
+  display: block;
+}
+.reach path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.reach__one-feed {
+  stroke: var(--ink-3);
+}
+.reach__two {
+  stroke: var(--ink);
+}
+.reach .reach__single {
+  stroke: var(--trace);
+  stroke-width: 4;
+}
+.reach .reach__all {
+  stroke: var(--lie);
+  stroke-width: 3;
+}
+.reach text {
+  fill: var(--ink);
+  font-size: 16px;
+  paint-order: stroke;
+  stroke: var(--page-bg);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+.reach text.is-axis {
+  fill: var(--ink-2);
+  font: 400 14px var(--figure);
+}
+.reach__cross line {
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+}
+.reach__cross circle {
+  fill: var(--lie);
+  stroke: var(--page-bg);
+  stroke-width: 2;
+}
+.reach__tip {
+  position: absolute;
+  top: 32px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  font-size: 15px;
+  line-height: 24px;
+  pointer-events: none;
+}
+.reach__tip div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-2);
+}
+.reach__tip div:first-child {
+  font-weight: 500;
+  color: var(--ink);
+}
+.reach__tip dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lies {
+  margin-top: 32px;
+}
+.lies th[scope="row"] {
+  width: 30%;
+}
+.lies td:last-child {
+  width: 152px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lies td.is-bad:last-child {
+  color: var(--refused);
+}
+.limits {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  margin-top: 48px;
+}
+.limits ul {
+  display: grid;
+  gap: 8px;
+  max-width: 42rem;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------- setting and questions */
+
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px clamp(32px, 6vw, 80px);
+  align-items: center;
+}
+.setting .prose {
+  margin-top: 20px;
+}
+
+.asked details {
+  border-bottom: 1px solid var(--hair);
+}
+.asked details:first-child {
+  border-top: 1px solid var(--hair);
+}
+.asked summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.asked summary::-webkit-details-marker {
+  display: none;
+}
+.asked summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 8px 4px 0 0;
+  border: solid var(--ink-3);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 0.18s var(--ease-out);
+}
+.asked details[open] summary::after {
+  transform: translateY(4px) rotate(225deg);
+}
+.asked summary:hover::after {
+  border-color: var(--ink);
+}
+.asked p {
+  max-width: 38rem;
+  padding: 0 32px 20px 0;
+  color: var(--ink-2);
+}
+.last .prose {
+  gap: 24px;
+}
+.last .opening__actions {
+  margin-top: 0;
+}
+
+/* ----------------------------------------------------------- small screens */
+
+@media (max-width: 999px) {
+  .opening__text,
+  .recorder {
+    grid-area: auto;
+  }
+  .opening__text {
+    padding-bottom: 24px;
+  }
+  .recorder {
+    min-height: 440px;
+  }
+  .landing__split,
+  .rerun__intro,
+  .setting,
+  .limits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .limits {
+    gap: 12px;
+  }
+  .readout {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .readout__hint {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .landing {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .opening .lead {
+    margin-top: 16px;
+    font-size: 17px;
+    line-height: 27px;
+  }
+  .opening__actions {
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .landing .opening .btn {
+    padding: 0 14px;
+    font-size: 15px;
+  }
+  .reach text {
+    font-size: 14px;
+  }
+  .reach text.is-axis {
+    font-size: 12px;
+  }
+  .recorder {
+    min-height: 384px;
+  }
+  .opening__text {
+    padding-top: 40px;
+  }
+  .readout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .readout__why {
+    min-height: 104px;
+    font-size: 17px;
+  }
+  .rerun {
+    margin-top: 48px;
+  }
+  .rerun tr,
+  .lies tr {
+    display: grid;
+    padding: 16px 0;
+  }
+  .rerun tbody :is(th[scope], td),
+  .lies tbody :is(th[scope], td),
+  .rerun td:last-child,
+  .lies td:last-child {
+    width: auto;
+    padding: 0;
+  }
+  .rerun td:last-child,
+  .lies td:last-child {
+    margin-top: 4px;
+  }
+  .worked thead tr,
+  .worked tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 8px;
+    padding: 16px 0;
+  }
+  .worked thead tr {
+    padding: 8px 0;
+  }
+  .worked thead td {
+    display: none;
+  }
+  .worked :is(thead, tbody) :is(th, td) {
+    padding: 0;
+  }
+  .worked tbody :is(th[scope="row"], td[colspan]) {
+    grid-column: 1 / -1;
+  }
+  .worked tbody td {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .worked tfoot tr,
+  .worked tfoot :is(th, td) {
+    display: block;
+  }
+  .worked tfoot th {
+    padding: 16px 0 0;
+  }
+  .worked tfoot td {
+    padding: 4px 0 0;
+  }
+  .worked tfoot td > span {
+    display: block;
+  }
+  .asked p {
+    padding-right: 0;
+  }
+}

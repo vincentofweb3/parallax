@@ -1,3 +1,4 @@
+import "@fontsource-variable/archivo/index.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -11,6 +12,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/pages.css";
+import "./styles/landing.css";
 
 import { Buffer } from "buffer";
 import { StrictMode } from "react";

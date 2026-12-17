@@ -470,21 +470,72 @@ export function Dashboard() {
           </div>
 
           <div className="dash__mid">
-            <section className="panel" aria-labelledby="chart-title">
-              <div className="panel__head">
-                <h2 id="chart-title">{view.symbol} / USD · last {(history[view.key] ?? []).length} {(history[view.key] ?? []).length === 1 ? "read" : "reads"} this visit</h2>
-                <span className="small muted chart__legend">
-                  <i className="legend-line" /> Parallax price <i className="legend-band" /> Refused
-                </span>
-              </div>
-              <div className="panel__body">
-                <Chart points={history[view.key] ?? []} />
-                <div className="chart__axis small muted mono">
-                  <span>{state.mode === "live" ? "one read every 15 s" : "one read every 3 s"}</span>
-                  <span>now</span>
+            <div className="dash__side dash__side--fill">
+              <section className="panel" aria-labelledby="chart-title">
+                <div className="panel__head">
+                  <h2 id="chart-title">{view.symbol} / USD · last {(history[view.key] ?? []).length} {(history[view.key] ?? []).length === 1 ? "read" : "reads"} this visit</h2>
+                  <span className="small muted chart__legend">
+                    <i className="legend-line" /> Parallax price <i className="legend-band" /> Refused
+                  </span>
                 </div>
-              </div>
-            </section>
+                <div className="panel__body">
+                  <Chart points={history[view.key] ?? []} />
+                  <div className="chart__axis small muted mono">
+                    <span>{state.mode === "live" ? "one read every 15 s" : "one read every 3 s"}</span>
+                    <span>now</span>
+                  </div>
+                </div>
+              </section>
+
+              <section className="panel" aria-labelledby="events-title">
+                <div className="panel__head">
+                  <h2 id="events-title">Refusal events</h2>
+                  <span className="small muted">
+                    {state.mode === "live"
+                      ? eventSource === "keeper"
+                        ? "From the keeper's history"
+                        : "From Stellar RPC · last 24 hours"
+                      : "Each refusal emits an on-chain event naming the check that tripped"}
+                  </span>
+                </div>
+                {events.length === 0 ? (
+                  <p className="panel__body muted">
+                    {state.mode === "live"
+                      ? eventsError
+                        ? `Events couldn't be read: ${eventsError}`
+                        : "No refusals or dropped outliers in this window. Try a simulation above to see how one looks."
+                      : "No events yet. Try a simulation above to see how one looks."}
+                  </p>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="data">
+                      <thead>
+                        <tr>
+                          <th scope="col">Time (UTC)</th>
+                          <th scope="col">Asset</th>
+                          <th scope="col">Check</th>
+                          <th scope="col">Detail</th>
+                          <th scope="col">Transaction</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {events.map((e) => (
+                          <tr key={e.id}>
+                            <td className="num">{e.time}</td>
+                            <td>{e.asset}</td>
+                            <td>
+                              <span className={`status ${e.check === "Outlier dropped" ? "status--drift" : "status--bad"}`}>{e.check}</span>
+                            </td>
+                            <td className="muted-2">{e.detail}</td>
+                            <td>{e.simulated ? <span className="muted small">simulated</span> : <TxLink hash={e.txHash} />}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            </div>
 
             <section className="panel" aria-labelledby="settings-title">
               <div className="panel__head">
@@ -556,54 +607,6 @@ export function Dashboard() {
             </section>
           </div>
 
-          <section className="panel dash__events" aria-labelledby="events-title">
-            <div className="panel__head">
-              <h2 id="events-title">Refusal events</h2>
-              <span className="small muted">
-                {state.mode === "live"
-                  ? eventSource === "keeper"
-                    ? "From the keeper's history"
-                    : "From Stellar RPC · last 24 hours"
-                  : "Each refusal emits an on-chain event naming the check that tripped"}
-              </span>
-            </div>
-            {events.length === 0 ? (
-              <p className="panel__body muted">
-                {state.mode === "live"
-                  ? eventsError
-                    ? `Events couldn't be read: ${eventsError}`
-                    : "No refusals or dropped outliers in this window. Try a simulation above to see how one looks."
-                  : "No events yet. Try a simulation above to see how one looks."}
-              </p>
-            ) : (
-              <div className="table-wrap">
-                <table className="data">
-                  <thead>
-                    <tr>
-                      <th scope="col">Time (UTC)</th>
-                      <th scope="col">Asset</th>
-                      <th scope="col">Check</th>
-                      <th scope="col">Detail</th>
-                      <th scope="col">Transaction</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {events.map((e) => (
-                      <tr key={e.id}>
-                        <td className="num">{e.time}</td>
-                        <td>{e.asset}</td>
-                        <td>
-                          <span className={`status ${e.check === "Outlier dropped" ? "status--drift" : "status--bad"}`}>{e.check}</span>
-                        </td>
-                        <td className="muted-2">{e.detail}</td>
-                        <td>{e.simulated ? <span className="muted small">simulated</span> : <TxLink hash={e.txHash} />}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
           {deployment && (
             <p className="small muted dash__foot">
               Deployed {new Date(deployment.deployedAt).toUTCString()} by {short(deployment.deployer)}.

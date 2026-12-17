@@ -48,7 +48,7 @@ export function Nav({ current }: { current: Page }) {
             {chip}
           </span>
           <ThemeToggle />
-          <a className="btn btn--primary btn--small nav__cta" href={href("feeds")}>
+          <a className={`btn ${current === "home" ? "btn--ghost" : "btn--primary"} btn--small nav__cta`} href={href("feeds")}>
             Open dashboard
           </a>
         </div>
