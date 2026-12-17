@@ -37,7 +37,8 @@ jobs:
             jq -r '"| Parallax (live feeds) | `\(.live.parallax)` |",
                    "| Parallax (attack replay) | `\(.replay.parallax)` |",
                    "| Naive pool | `\(.replay.naivePool)` |",
-                   "| Guarded pool | `\(.replay.guardedPool)` |"' deployments/testnet.json
+                   "| Guarded pool | `\(.replay.guardedPool)` |",
+                   "| Arena (Be the liar) | `\(.arena.contract // .arena // "not deployed")` |"' deployments/testnet.json
             echo
             echo "### Attack replay"
             echo

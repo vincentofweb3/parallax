@@ -1,0 +1,21 @@
+[package]
+name = "arena"
+description = "A testnet stage where anyone can push price feeds and attack two demo pools, one of them behind Parallax. Demo only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+parallax = { path = "../parallax", features = ["testutils"] }
+mock-oracle = { path = "../mock-oracle", features = ["testutils"] }
+mini-lend = { path = "../mini-lend", features = ["testutils"] }

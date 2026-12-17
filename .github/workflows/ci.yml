@@ -29,6 +29,8 @@ jobs:
         uses: stellar/stellar-cli@v30.0.1
       - name: Build wasm
         run: stellar contract build --out-dir wasm
+      - name: Test the arena on the compiled contracts
+        run: cargo test -p arena -- --ignored
       - uses: actions/upload-artifact@v7
         with:
           name: wasm
