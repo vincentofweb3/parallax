@@ -184,7 +184,7 @@ is deployed or RPC is unreachable, the app shows demo data and says so.
 | Math (`math.rs`) | 5 | `cargo test -p parallax math` |
 | Against Blend's pool wasm (`test/blend.rs`) | 7 | `cargo test -p parallax blend` |
 | Arena | 4, plus 1 on the compiled contracts | `cargo test -p arena`, then `-- --ignored` after a build |
-| Client: guard port and ScVal | 25 | `npm test -w packages/parallax-js` |
+| Client: guard port, ScVal and sending | 26 | `npm test -w packages/parallax-js` |
 | Keeper | 4 | `npm test -w services/keeper` |
 
 What the contract tests cover:

@@ -99,7 +99,7 @@ export class LiveArena implements Game {
   private async fund(): Promise<void> {
     if (this.funded) return;
     const pk = this.keys.publicKey();
-    const response = await fetch(`https://friendbot.stellar.org/?addr=${pk}`);
+    const response = await fetch(`https://friendbot.stellar.org/?addr=${pk}`, { signal: AbortSignal.timeout(20_000) });
     if (!response.ok) throw new Error(`Friendbot didn't fund the test key (HTTP ${response.status}).`);
     // RPC can be a ledger behind Friendbot.
     for (let tries = 0; ; tries++) {

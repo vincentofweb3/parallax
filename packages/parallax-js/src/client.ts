@@ -35,6 +35,11 @@ import { PARALLAX_ERRORS } from "./types.js";
 /** An account with no keys, used as the source of read-only simulations. */
 const READ_ONLY_ACCOUNT = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
+/** How long one RPC request may take before it fails, in milliseconds. */
+const REQUEST_TIMEOUT = 20_000;
+/** Seconds a sent transaction stays valid. After this it can never land. */
+const TX_LIFETIME = 60;
+
 export interface NetworkOptions {
   rpcUrl: string;
   networkPassphrase: string;
@@ -94,7 +99,7 @@ export class ContractClient {
     readonly network: NetworkOptions,
     private readonly errorNames: Record<number, string> = {},
   ) {
-    this.server = new rpc.Server(network.rpcUrl, { allowHttp: network.allowHttp ?? false });
+    this.server = new rpc.Server(network.rpcUrl, { allowHttp: network.allowHttp ?? false, timeout: REQUEST_TIMEOUT });
     this.contract = new Contract(contractId);
   }
 
@@ -127,7 +132,7 @@ export class ContractClient {
       networkPassphrase: this.network.networkPassphrase,
     })
       .addOperation(this.contract.call(method, ...args))
-      .setTimeout(60)
+      .setTimeout(TX_LIFETIME)
       .build();
     let prepared;
     try {
@@ -143,9 +148,10 @@ export class ContractClient {
     if (sent.status === "ERROR" || sent.status === "DUPLICATE" || sent.status === "TRY_AGAIN_LATER") {
       throw new ContractCallError(`${method} was not accepted: ${sent.status}`);
     }
+    // Once a second until it lands or can no longer land.
     const final = await this.server.pollTransaction(sent.hash, {
-      attempts: 30,
-      sleepStrategy: rpc.LinearSleepStrategy,
+      attempts: TX_LIFETIME + 5,
+      sleepStrategy: rpc.BasicSleepStrategy,
     });
     if (final.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
       const detail =

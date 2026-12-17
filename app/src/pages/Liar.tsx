@@ -52,6 +52,18 @@ function verdictText(board: Board): string {
   }
 }
 
+/**
+ * What went wrong, in words a player can act on. The SDK reports any failed
+ * account lookup as "Account not found", and the key is funded by then, so here
+ * that also means testnet didn't answer.
+ */
+function explain(e: unknown): string {
+  const text = e instanceof Error ? e.message : String(e);
+  return /account not found|network error|failed to fetch|timeout|timed out|aborted|NOT_FOUND/i.test(text)
+    ? "Testnet didn't answer in time. Check your connection and make the move again. If the last one went through after all, the board catches up with your next move."
+    : text;
+}
+
 export function Liar() {
   const [game, setGame] = useState<Game | null>(null);
   const [board, setBoard] = useState<Board | null>(null);
@@ -69,7 +81,7 @@ export function Liar() {
     try {
       setBoard((await move()).board);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(explain(e));
     } finally {
       setBusy(null);
     }
