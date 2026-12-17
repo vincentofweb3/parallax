@@ -20,6 +20,13 @@ pub fn max_age(source: &Source, default: u64) -> u64 {
     }
 }
 
+/// Whether every configured source was fresh, valid and agreed. Only then may
+/// the baseline move: a majority can be bought, so it can't rewrite the
+/// guard's memory on its own.
+pub fn unanimous(report: &Report) -> bool {
+    !report.readings.is_empty() && report.sources_used == report.readings.len()
+}
+
 /// Evaluate `asset`. When `use_baseline` is false the baseline check is
 /// skipped (used when storing a new baseline).
 pub fn evaluate(env: &Env, asset: &Asset, use_baseline: bool) -> Report {
@@ -152,26 +159,36 @@ pub fn evaluate(env: &Env, asset: &Asset, use_baseline: bool) -> Report {
         }
     }
 
-    // 6. Baseline: refuse a jump too large for one window.
+    // 6. Baseline: refuse a jump too large for one window. An old baseline
+    // expires only when every source agrees. While any source dissents or is
+    // missing, the last price they all agreed on still binds, however old it
+    // is, and with no such price there is nothing to settle the dispute.
     if use_baseline && config.max_jump_bps > 0 {
-        if let Some(baseline) = storage::baseline(env, asset) {
-            if now.saturating_sub(baseline.timestamp) <= config.baseline_max_age {
+        let contested = agree_n < n;
+        let refusal = match storage::baseline(env, asset) {
+            Some(baseline)
+                if contested
+                    || now.saturating_sub(baseline.timestamp) <= config.baseline_max_age =>
+            {
                 report.baseline = baseline.price;
-                if deviation_bps(price, baseline.price) > config.max_jump_bps {
-                    report.price = 0;
-                    finish(
-                        &mut report,
-                        &sources,
-                        n,
-                        &prices,
-                        &times,
-                        &status,
-                        &devs,
-                        Verdict::BaselineJump,
-                    );
-                    return report;
-                }
+                (deviation_bps(price, baseline.price) > config.max_jump_bps)
+                    .then_some(Verdict::BaselineJump)
             }
+            Some(_) => None,
+            None => contested.then_some(Verdict::NoBaseline),
+        };
+        if let Some(verdict) = refusal {
+            finish(
+                &mut report,
+                &sources,
+                n,
+                &prices,
+                &times,
+                &status,
+                &devs,
+                verdict,
+            );
+            return report;
         }
     }
 

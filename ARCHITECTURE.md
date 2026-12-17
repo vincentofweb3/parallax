@@ -22,7 +22,7 @@ Parallax answers with a price only when enough independent oracles agree.
                                                            └────────────┘
                                                                  │
                                           Soroban RPC (read-only │ simulation,
-                                          Freighter for the one  │ write)
+                                          Varial for checkpoint) │
                                                                  ▼
                                                            Stellar network
 ```
@@ -34,9 +34,10 @@ Parallax answers with a price only when enough independent oracles agree.
 | Guard contract | `contracts/parallax` | Rust, soroban-sdk 30 | On chain | Reflector, RedStone, Chainlink contracts |
 | Demo feed | `contracts/mock-oracle` | Rust | On chain (testnet replay, tests) | Nothing |
 | Demo pool | `contracts/mini-lend` | Rust | On chain (testnet replay, tests) | A SEP-40 price contract, two tokens |
+| Arena | `contracts/arena` | Rust | On chain (testnet only) | Deploys a guard, three demo feeds and two demo pools for each visitor |
 | Client | `packages/parallax-js` | TypeScript | Browser, Node | Soroban RPC |
 | Keeper | `services/keeper` | TypeScript, Node 22 | Any server, or the GitHub Action every 15 minutes | Soroban RPC, the guard |
-| Web app | `app` | React 19, Vite 8 | Static hosting (Vercel) | Soroban RPC, optional keeper, Freighter |
+| Web app | `app` | React 19, Vite 8 | Static hosting (Vercel) | Soroban RPC, optional keeper, Varial wallet, Friendbot (testnet) |
 | Scripts | `scripts` | Bash, Stellar CLI, jq | A developer machine or CI | Testnet, Friendbot |
 
 There is no database and no server the app depends on. Everything the app
@@ -63,8 +64,11 @@ RPC event window.
    ignored as long as a quorum still agrees; with `Refuse` any outlier refuses.
    Too few agreeing sources gives **Disagreement**. The agreeing set is then
    checked again against its own median.
-8. **Baseline.** If a baseline younger than `baseline_max_age` exists, a median
-   more than `max_jump_bps` away from it gives **BaselineJump**.
+8. **Baseline.** The baseline is the last price every source agreed on. A median
+   more than `max_jump_bps` away from it gives **BaselineJump**. A baseline older
+   than `baseline_max_age` is skipped, but only when every source is fresh and
+   agrees; while any source dissents or is missing it binds at any age. With no
+   baseline stored, a price that isn't unanimous gives **NoBaseline**.
 9. **Answer.** On **Accepted** the pool gets the median, timestamped with the
    oldest agreeing reading. On any refusal it gets `None`, which a SEP-40 pool
    already treats as "no price", and the guard emits a `refused` event.
@@ -83,7 +87,7 @@ to explain each decision.
 | `math.rs` | Decimal scaling, median, deviation in basis points and clamping, all checked against overflow |
 | `storage.rs` | Instance storage for settings, persistent storage per asset, TTL bumps |
 | `events.rs` | `refused`, `outlier`, `baseline`, `asset_added`, `proposed`, `executed`, `cancelled` |
-| `errors.rs` | Contract errors 1 to 12 |
+| `errors.rs` | Contract errors 1 to 13 |
 | `types.rs` | `Asset`, `Feed`, `Source`, `Config`, `Reading`, `Report`, `Verdict`, `Change`, `Pending` |
 | `test.rs` | Unit tests of every verdict and the admin flow, plus the replay tests of the February 2026 attack |
 
@@ -112,7 +116,7 @@ Addresses and where each one was checked are in [`docs/oracles.md`](docs/oracles
 | `MAX_SOURCES` | 8 | Fixed-size arrays in the hot path, bounded CPU per read |
 | `MAX_ASSETS` | 32 | Bounded `assets()` and keeper work |
 | `MAX_TIMELOCK` | 30 days | An admin can't lock the guard forever by mistake |
-| `MAX_SOURCE_AGE` | 7 days | A source can't be configured to accept week-old prices |
+| `MAX_SOURCE_AGE` | 24 hours | Blend pools reject anything older. Also caps the guard's own `max_age` |
 | `MAX_SOURCE_DECIMALS` / `MAX_DECIMALS` | 18 | Keeps rescaling inside `i128` |
 | `FUTURE_TOLERANCE_SECS` | 60 | Clock skew between oracles and the ledger |
 | `max_spread_bps` | at most 5,000 | A "spread" of more than 50% isn't agreement |
@@ -126,7 +130,8 @@ Addresses and where each one was checked are in [`docs/oracles.md`](docs/oracles
 | 1 | UnknownAsset | The asset isn't guarded |
 | 2 | NoQuorum | Fewer fresh, valid sources than `min_quorum` |
 | 3 | Disagreement | Outliers leave fewer than `min_quorum` agreeing (or any outlier, with `Refuse`) |
-| 4 | BaselineJump | The median moved more than `max_jump_bps` from a recent baseline |
+| 4 | BaselineJump | The median moved more than `max_jump_bps` from the baseline |
+| 5 | NoBaseline | No baseline is stored and at least one source is missing or disagrees |
 
 ### Reading statuses
 
@@ -136,14 +141,15 @@ Addresses and where each one was checked are in [`docs/oracles.md`](docs/oracles
 
 1 NotInitialized, 2 InvalidConfig, 3 InvalidSources, 4 AssetExists,
 5 UnknownAsset, 6 ChangePending, 7 NothingPending, 8 TooEarly,
-9 PriceUnavailable, 10 BaselineTooRecent, 11 InvalidParams, 12 TooManyAssets.
+9 PriceUnavailable, 10 BaselineTooRecent, 11 InvalidParams, 12 TooManyAssets,
+13 NotUnanimous.
 
 ### Who can call what
 
 | Function | Caller | Effect |
 |---|---|---|
 | SEP-40 reads, `check`, `sources`, `config`, `baseline`, `pending` | Anyone | Read only (`lastprice` also emits events) |
-| `checkpoint(asset)` | Anyone, once per `resolution` seconds per asset | Stores the agreed price as the baseline, clamped to `max_jump_bps` from a fresh previous baseline |
+| `checkpoint(asset)` | Anyone, once per `resolution` seconds per asset | Stores the price as the baseline if every source is fresh and agrees, clamped to `max_jump_bps` from a fresh previous baseline |
 | `add_asset` | Admin | Starts guarding a new asset at once |
 | `propose(change)` | Admin | Queues one change with `eta = now + timelock` |
 | `execute()` | Anyone, after `eta` | Applies the queued change after validating it again |
@@ -167,33 +173,52 @@ one on Parallax, and has an attacker deposit 12,500 DUSTRY in each. Then
 - when a second feed is pushed too, the median follows but the baseline check
   refuses the 100x jump, and the guarded pool stops borrowing.
 
+The scripts put each refusal on the ledger. The Stellar CLI won't send a call
+that fails in simulation, so `scripts/lib.sh` simulates an allowed call, raises
+the amount, signs and sends it: the transaction fails on chain and can be opened
+in an explorer. `scripts/blend-testnet.sh` also records two patient liars at
+$1.25 failing to store a new baseline (`NotUnanimous`).
+
+## The arena
+
+`contracts/arena` is the stage behind the app's *Be the liar* page. `open`
+deploys three `mock-oracle` feeds, a Parallax guard and two `mini-lend` pools for
+the caller, from the wasm hashes given at construction, and fills them from a
+treasury of demo tokens. `push` sets a feed, `attack` asks both pools for the
+same loan, and `rewrite` calls `checkpoint`. The guard has the live guard's
+settings except for a 5-second `resolution`, so an attacker can retry every
+ledger. Opening a round costs about 21M instructions and 26 writes, against
+testnet's limits of 400M and 200.
+
 ## Client (`packages/parallax-js`)
 
 Typed reads and writes through Soroban RPC simulation (`ContractClient`,
 `ParallaxClient`, `MiniLendClient`), ScVal conversion, event decoding, network
 constants, and `guard.ts`, a TypeScript port of the decision logic that the app
-uses for its "what if" simulations. Tests check the port against the same cases
+uses for its "what if" simulations and for judging mainnet pools. Tests check the port against the same cases
 as the contract.
 
 ## Keeper (`services/keeper`)
 
 Reads the guarded assets from the chain, calls `checkpoint` for each on a
-schedule (skipping `BaselineTooRecent`), and stores refusal and outlier events
+schedule when every source agrees (skipping `BaselineTooRecent`), and stores refusal and outlier events
 as JSON lines so the history outlives RPC's event window. HTTP: `/health`,
 `/status`, `/events?limit=&contract=`. Settings: `STELLAR_RPC_URL`,
 `STELLAR_NETWORK_PASSPHRASE`, `PARALLAX_DEPLOYMENT` or `PARALLAX_CONTRACTS`,
 `KEEPER_SECRET` (or `KEEPER_FRIENDBOT=1` on testnet), `KEEPER_INTERVAL`,
 `KEEPER_DATA_DIR`, `PORT`.
 
-The `Keeper` GitHub Action runs one pass every 15 minutes with a fresh
+The `Keeper` GitHub Action asks for one pass every 15 minutes with a fresh
 Friendbot key, so the testnet guard keeps a baseline without anyone hosting a
-server.
+server. GitHub skips many scheduled runs (AUDIT F-02).
 
 ## App (`app`)
 
-React and Vite, hash routes (`#/`, `#/feeds`, `#/replay`, `#/integrate`,
-`#/docs`), no backend of its own. Reads come straight from Soroban RPC through
-the client; the one write, `checkpoint`, is signed in Freighter. Theme tokens
+React and Vite, hash routes (`#/`, `#/feeds`, `#/liar`, `#/replay`,
+`#/integrate`, `#/docs`), no backend of its own. Reads come straight from Soroban
+RPC through the client. `checkpoint` on the live guard is signed in Varial
+(formerly Freighter); *Be the liar* signs with a throwaway testnet key kept in
+memory. *Check a pool* also reads mainnet, through a public RPC. Theme tokens
 in `src/styles/tokens.css` drive both themes, and the switch animates with the
 View Transitions API, falling back to a cross-fade. When no deployment is
 present or RPC is unreachable, the app shows demo data and labels it as demo.
@@ -205,4 +230,4 @@ present or RPC is unreachable, the app shows demo data and labels it as demo.
 | Contracts | `scripts/deploy-testnet.sh`, locally or from the **Deploy to testnet** Action, with a throwaway Friendbot key. Writes `deployments/testnet.json` |
 | Keeper | The **Keeper** Action every 15 minutes, or `npm run keeper` on any host |
 | App | Static build (`app/dist`), for example on Vercel with the settings in `vercel.json` (repository root) or `app/vercel.json` (root directory `app`) |
-| CI | The **CI** Action: `cargo fmt`, `clippy -D warnings`, `cargo test`, wasm build, TypeScript build, typecheck and tests |
+| CI | The **CI** Action: `cargo fmt`, `clippy -D warnings`, `cargo test`, wasm build, the arena test on that wasm, TypeScript build, typecheck and tests |

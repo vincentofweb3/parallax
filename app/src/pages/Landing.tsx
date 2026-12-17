@@ -16,8 +16,8 @@ const HERO_SOURCES = ["Reflector", "RedStone", "Chainlink"];
 function heroRead(t: number) {
   const now = 1_771_761_600 + t;
   const drift = t % 12 >= 8 && t % 12 <= 10;
-  const base = 0.1742 + Math.sin(t / 3) * 0.0004;
-  const values = [base - 0.0001 + ((t * 7) % 3) * 0.00005, drift ? base * 1.064 : base + 0.0001, base + ((t * 5) % 3) * 0.00004];
+  const base = 94_210 + Math.sin(t / 3) * 60;
+  const values = [base - 18 + ((t * 7) % 3) * 9, drift ? base * 1.064 : base + 14, base + ((t * 5) % 3) * 7];
   const raw = values.map((v, i) => ({
     label: HERO_SOURCES[i],
     price: toScaled(v.toFixed(PARALLAX_DECIMALS), PARALLAX_DECIMALS),
@@ -82,18 +82,15 @@ export function Landing() {
           <p className="eyebrow">Price guard for Stellar lending</p>
           <h1>A price your pool can trust, or no price at all.</h1>
           <p className="lead">
-            Parallax reads Reflector, RedStone and Chainlink, takes the median, and refuses to answer when the sources
-            disagree or go stale. A lending pool switches over by changing one oracle address.
+            Parallax reads Reflector, RedStone and Chainlink, takes the median, and remembers the last price they all agreed
+            on. If a majority ever lies together, it gives no price, and the pool pauses instead of being drained.
           </p>
           <div className="hero__actions">
-            <a className="btn btn--primary" href={href("replay")}>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M4 2.5v11l9-5.5z" />
-              </svg>
-              Watch the attack replay
+            <a className="btn btn--primary" href={href("liar")}>
+              Try to fool it
             </a>
-            <a className="btn btn--ghost" href={href("integrate")}>
-              Switch a pool
+            <a className="btn btn--ghost" href={href("replay")}>
+              Watch the attack replay
             </a>
           </div>
           <dl className="hero__stats">
@@ -123,9 +120,9 @@ export function Landing() {
           <Orbit
             bodies={bodies}
             tone={accepted ? "ok" : "bad"}
-            label={`Illustration: XLM price ${accepted ? usd(r.price) : "refused"}`}
+            label={`Illustration: BTC price ${accepted ? usd(r.price) : "refused"}`}
           >
-            <div className="orbit__pair">XLM / USD</div>
+            <div className="orbit__pair">BTC / USD</div>
             <div className="orbit__price">{accepted ? usd(r.price) : "No price"}</div>
             <div className="orbit__note">
               {outlier
@@ -139,7 +136,7 @@ export function Landing() {
             {hero.values.map((v, i) => (
               <span key={HERO_SOURCES[i]}>
                 <i className={r.readings[i].status === ReadStatus.Outlier ? "legend-dot legend-dot--drift" : "legend-dot"} />
-                {HERO_SOURCES[i]} {v.toFixed(4)}
+                {HERO_SOURCES[i]} {usd(toScaled(v.toFixed(2), PARALLAX_DECIMALS))}
               </span>
             ))}
           </div>
@@ -257,7 +254,8 @@ export function Landing() {
               <h3>Three witnesses, one verdict</h3>
               <p className="muted-2">
                 The pushed feed is far from the median, so Parallax drops it and prices from the two that agree. If two
-                feeds were pushed together, the jump from the stored baseline would stop it, and no price is given.
+                feeds lie together, they win the vote, but not the memory: the jump from the last price every source
+                agreed on is too big, and no price is given.
               </p>
             </Reveal>
           </div>
@@ -299,10 +297,11 @@ export function Landing() {
         <div className="wrap split">
           <div className="split__text">
             <p className="eyebrow eyebrow--muted">For pool creators</p>
-            <h2>Switch your pool in one setting</h2>
+            <h2>One setting when you create the pool</h2>
             <p className="lead">
-              Parallax speaks SEP-40, the same oracle interface Blend pools already call. Deploy a new pool with Parallax
-              as its oracle and keep everything else.
+              Parallax speaks SEP-40, the same oracle interface Blend pools already call. Blend fixes a pool's oracle for
+              good when the pool is created, so the choice is made once: deploy the new pool with Parallax and keep
+              everything else.
             </p>
             <a className="link" href={href("integrate")} style={{ display: "inline-block", marginTop: 28 }}>
               Read the integration guide →
@@ -332,7 +331,7 @@ export function Landing() {
           <h2>Everything another team needs to adopt it</h2>
           <div className="grid-auto adopt" style={{ ["--min" as string]: "230px" }}>
             {[
-              ["Soroban contract", "One SEP-40 call from any contract. Rust source and 44 tests in the repo, including the attack against Blend's own pool."],
+              ["Soroban contract", "One SEP-40 call from any contract. Rust source and 51 tests in the repo, including the attack against Blend's own pool."],
               ["TypeScript client", "Read prices, reports and refusal events from a dapp or a bot."],
               ["Keeper service", "Stores baselines on schedule and keeps a history of every refusal."],
               ["AGENTS.md + SKILL.md", "So coding agents can integrate it too."],

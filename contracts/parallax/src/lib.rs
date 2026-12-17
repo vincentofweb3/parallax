@@ -204,10 +204,14 @@ impl Parallax {
     /// Store the current agreed price as the baseline for `asset`. Anyone
     /// may call this, at most once per `resolution` seconds per asset.
     ///
+    /// Every configured source must be fresh and agree. A majority is enough
+    /// to price an asset within `max_jump_bps` of the baseline, but not to
+    /// move the baseline itself, so sources pushed together can't walk it up
+    /// while one honest source disagrees or is missing.
+    ///
     /// While the previous baseline is fresh, the new one may move at most
-    /// `max_jump_bps` from it, so even a set of sources that all go wrong
-    /// together can only walk the baseline slowly. A baseline older than
-    /// `baseline_max_age` is replaced outright.
+    /// `max_jump_bps` from it. A baseline older than `baseline_max_age` is
+    /// replaced outright.
     pub fn checkpoint(env: Env, asset: Asset) -> PriceData {
         storage::bump_instance(&env);
         let now = env.ledger().timestamp();
@@ -224,6 +228,9 @@ impl Parallax {
         }
         if report.verdict != Verdict::Accepted {
             panic_with_error!(&env, Error::PriceUnavailable);
+        }
+        if !guard::unanimous(&report) {
+            panic_with_error!(&env, Error::NotUnanimous);
         }
         let mut price = report.price;
         if let Some(prev) = previous {
@@ -340,6 +347,7 @@ impl Parallax {
 
 fn check_config(env: &Env, config: &Config) {
     let ok = config.max_age > 0
+        && config.max_age <= feeds::MAX_SOURCE_AGE
         && config.max_spread_bps > 0
         && config.max_spread_bps <= 5_000
         && config.min_quorum >= 2

@@ -9,6 +9,7 @@ import {
   Verdict,
   deviationBps,
   evaluate,
+  unanimous,
 } from "@parallax-oracle/client";
 
 import { ContractLink, TxLink } from "../components/Ext";
@@ -18,7 +19,7 @@ import { age, duration, pct, usd } from "../lib/format";
 import { useNow } from "../lib/hooks";
 import { deployment, liveParallax, short } from "../lib/network";
 import { href } from "../lib/router";
-import { connectFreighter } from "../lib/wallet";
+import { connectVarial } from "../lib/wallet";
 
 const PUSH_BPS = 600; // "Push one source 6% off"
 
@@ -36,6 +37,7 @@ const REFUSAL_TEXT: Record<Verdict, string> = {
   [Verdict.NoQuorum]: "Too few fresh sources",
   [Verdict.Disagreement]: "Sources disagree",
   [Verdict.BaselineJump]: "Jumped too far from baseline",
+  [Verdict.NoBaseline]: "Sources disagree and no baseline is stored",
 };
 
 interface Sim {
@@ -77,13 +79,15 @@ function checksFor(report: SimReport, view: AssetView, config: { maxAge: number;
   const spreadReached = quorumOk;
   const spreadOk = report.verdict !== Verdict.Disagreement;
   const maxDev = Math.max(0, ...report.readings.filter((r) => r.status === ReadStatus.Agrees || r.status === ReadStatus.Outlier).map((r) => r.deviationBps));
-  const baselineFresh = view.baseline && now - view.baseline.timestamp <= config.baselineMaxAge;
+  // An old baseline still binds while any source dissents or is missing.
+  const contested = !unanimous(report);
+  const baselineBinds = view.baseline && (contested || now - view.baseline.timestamp <= config.baselineMaxAge);
   const baselineReached = spreadReached && spreadOk;
   let baselineDetail = "Off for this guard";
   if (config.maxJumpBps > 0) {
-    if (!view.baseline) baselineDetail = "No baseline stored yet · check skipped";
-    else if (!baselineFresh) baselineDetail = `Baseline older than ${duration(config.baselineMaxAge)} · check skipped`;
-    else if (!baselineReached) baselineDetail = "Not reached";
+    if (!baselineReached) baselineDetail = "Not reached";
+    else if (!view.baseline) baselineDetail = contested ? "No baseline stored · every source must agree" : "No baseline stored yet · every source agrees";
+    else if (!baselineBinds) baselineDetail = `Baseline older than ${duration(config.baselineMaxAge)} · every source agrees on the new price`;
     else {
       const candidate = report.verdict === Verdict.Accepted ? report.price : null;
       baselineDetail =
@@ -117,7 +121,12 @@ function checksFor(report: SimReport, view: AssetView, config: { maxAge: number;
     },
     {
       name: "Baseline",
-      pass: report.verdict === Verdict.BaselineJump ? false : baselineReached && baselineFresh ? true : null,
+      pass:
+        report.verdict === Verdict.BaselineJump || report.verdict === Verdict.NoBaseline
+          ? false
+          : baselineReached && baselineBinds
+            ? true
+            : null,
       detail: baselineDetail,
     },
   ];
@@ -233,7 +242,7 @@ export function Dashboard() {
     if (!liveParallax || !view) return;
     setCheckpoint({ busy: true });
     try {
-      const signer = await connectFreighter();
+      const signer = await connectVarial();
       const sent = await liveParallax.checkpoint(signer, view.asset);
       setCheckpoint({ busy: false, hash: sent.hash });
       refresh();
@@ -243,6 +252,8 @@ export function Dashboard() {
           ? `A baseline was stored less than ${duration(300)} ago. Try again a little later.`
           : e instanceof ContractCallError && e.code === 9
             ? "The guard has no price to store right now, so it kept the old baseline."
+            : e instanceof ContractCallError && e.code === 13
+              ? "Not every source agrees right now, so the guard kept the old baseline."
             : e instanceof Error
               ? e.message
               : String(e);
@@ -529,10 +540,10 @@ export function Dashboard() {
               {state.mode === "live" && (
                 <div className="panel__body checkpoint">
                   <button type="button" className="btn btn--ghost btn--small" onClick={storeBaseline} disabled={checkpoint.busy}>
-                    {checkpoint.busy ? <><span className="spinner" /> Waiting for Freighter…</> : "Store a baseline now"}
+                    {checkpoint.busy ? <><span className="spinner" /> Waiting for Varial…</> : "Store a baseline now"}
                   </button>
                   <p className="small muted">
-                    Anyone can call checkpoint. It needs Freighter on Testnet and costs only a testnet fee.
+                    Anyone can call checkpoint. It needs the Varial wallet (formerly Freighter) on Testnet and costs only a testnet fee.
                   </p>
                   {checkpoint.hash && (
                     <p className="small" style={{ color: "var(--accent)" }}>

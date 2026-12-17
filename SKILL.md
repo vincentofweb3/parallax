@@ -34,7 +34,10 @@ token address (`Asset::Stellar`).
 ## Keep it healthy
 
 Call `checkpoint(asset)` every few minutes (anyone may; it is rate-limited) so
-the baseline check has a recent reference. `services/keeper` does this.
+the baseline check has a recent reference. `services/keeper` does this. It works
+only when every source is fresh and agrees; `NotUnanimous` (error 13) means one
+doesn't, and the old baseline stays. If the same source stays stale, replace it
+through `propose`: the baseline can't move without it.
 
 ## Don't
 

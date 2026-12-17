@@ -28,4 +28,6 @@ pub enum Error {
     InvalidParams = 11,
     /// Too many assets configured.
     TooManyAssets = 12,
+    /// A baseline can only be stored while every source is fresh and agrees.
+    NotUnanimous = 13,
 }

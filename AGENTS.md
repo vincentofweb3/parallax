@@ -3,6 +3,7 @@
 ## Layout
 
 - `contracts/parallax`: the guard. `contracts/mock-oracle`, `contracts/mini-lend`: test doubles.
+- `contracts/arena`: testnet stage behind the app's Be the liar page.
 - `packages/parallax-js`: TypeScript client (`@parallax-oracle/client`).
 - `services/keeper`: checkpoint and event keeper.
 - `app`: web app.
@@ -15,6 +16,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 stellar contract build --out-dir wasm
+cargo test -p arena -- --ignored # after the build
 npm install
 npm run build && npm run typecheck && npm test
 npm run dev                      # web app

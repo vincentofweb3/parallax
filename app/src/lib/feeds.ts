@@ -249,6 +249,7 @@ const VERDICT_CHECK: Record<number, string> = {
   [Verdict.NoQuorum]: "Quorum",
   [Verdict.Disagreement]: "Spread",
   [Verdict.BaselineJump]: "Baseline",
+  [Verdict.NoBaseline]: "No baseline",
 };
 
 function assetText(asset: Asset): string {

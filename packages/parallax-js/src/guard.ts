@@ -66,6 +66,15 @@ export function clampTo(value: bigint, reference: bigint, maxBps: number): bigin
 }
 
 /**
+ * Whether every source was fresh, valid and agreed. `checkpoint` stores a
+ * baseline only then: a majority can price an asset, but can't change what
+ * the guard remembers.
+ */
+export function unanimous(report: { sourcesUsed: number; readings: readonly unknown[] }): boolean {
+  return report.readings.length > 0 && report.sourcesUsed === report.readings.length;
+}
+
+/**
  * Evaluate readings exactly as the contract does.
  * `baseline` is the stored checkpoint, or `null` if there is none.
  */
@@ -136,10 +145,18 @@ export function evaluate(
   }
   const oldest = Math.min(...readings.filter((r) => r.status === ReadStatus.Agrees).map((r) => r.timestamp));
 
-  if (config.maxJumpBps > 0 && baseline && now - baseline.timestamp <= config.baselineMaxAge) {
-    report.baseline = baseline.price;
-    if (deviationBps(price, baseline.price) > config.maxJumpBps) {
-      report.verdict = Verdict.BaselineJump;
+  // An old baseline expires only when every source agrees. While any source
+  // dissents or is missing, the last price they all agreed on still binds.
+  if (config.maxJumpBps > 0) {
+    const contested = agree.length < raw.length;
+    if (baseline && (contested || now - baseline.timestamp <= config.baselineMaxAge)) {
+      report.baseline = baseline.price;
+      if (deviationBps(price, baseline.price) > config.maxJumpBps) {
+        report.verdict = Verdict.BaselineJump;
+        return report;
+      }
+    } else if (!baseline && contested) {
+      report.verdict = Verdict.NoBaseline;
       return report;
     }
   }

@@ -123,19 +123,21 @@ invoke guarded-read "$PX" "$DEPLOYER" lastprice --asset "$(asset_stellar "$DUSTR
 record "Parallax drops thin_dex as an outlier and answers \$1.06" guarded-read true "Outlier event on chain"
 
 R="$(try_invoke guarded-borrow "$GUARDED" "$ATTACKER" borrow --user "$EVIL" --amount $((1000000 * ONE)))"
-if [ "$R" = 2 ]; then
-  record "Guarded pool: the same borrow is refused" guarded-borrow false "InsufficientCollateral (refused in simulation, no transaction)"
-else
-  record "Guarded pool: unexpected result" guarded-borrow false "Result: $R"
-fi
+[ "$R" = 2 ] || die "Guarded pool: expected InsufficientCollateral (2), got $R"
+prepare guarded-borrow "$GUARDED" "$ATTACKER" borrow --user "$EVIL" --amount $((5000 * ONE))
+refused guarded-borrow "$ATTACKER" "$(amount_to $((5000 * ONE)) $((1000000 * ONE)))"
+record "Guarded pool: the same borrow is refused" guarded-borrow false "The transaction fails: InsufficientCollateral"
 
-say "Worse case: feed_b is pushed to \$107 too"
+# Prepared now, while there is a price; sent once there is none.
+prepare guarded-borrow-2 "$GUARDED" "$ATTACKER" borrow --user "$EVIL" --amount $((1000 * ONE))
+
+say "Two liars: feed_b is pushed to \$107 too"
 set_price "$FEED_B" p8 "$DUSTRY" 107 pump-b
 record "Two of three feeds now say \$107" pump-b true "They agree with each other"
 invoke guarded-refuse "$PX" "$DEPLOYER" lastprice --asset "$(asset_stellar "$DUSTRY")" >/dev/null
 record "Parallax refuses: a 100x jump from the \$1.06 baseline" guarded-refuse true "Refused event on chain, no price"
-R="$(try_invoke guarded-borrow-2 "$GUARDED" "$ATTACKER" borrow --user "$EVIL" --amount $((1000 * ONE)))"
-record "Guarded pool pauses borrowing" guarded-borrow-2 false "Error $R: OraclePriceUnavailable (no transaction)"
+refused guarded-borrow-2 "$ATTACKER" .
+record "Guarded pool pauses borrowing" guarded-borrow-2 false "The transaction fails: OraclePriceUnavailable"
 
 say "Restoring real prices"
 set_all 1.06 1.06 1.06 restore

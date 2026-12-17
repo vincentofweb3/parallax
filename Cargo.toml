@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/parallax", "contracts/mock-oracle", "contracts/mini-lend"]
+members = ["contracts/parallax", "contracts/mock-oracle", "contracts/mini-lend", "contracts/arena"]
 
 [workspace.package]
 version = "0.1.0"

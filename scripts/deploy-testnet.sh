@@ -4,7 +4,7 @@
 #   ./scripts/deploy-testnet.sh
 #
 # What it does:
-#   1. builds the three contracts;
+#   1. builds the contracts;
 #   2. creates and funds a testnet deployer with Friendbot;
 #   3. deploys a "live" Parallax that guards BTC, ETH and XLM using the real
 #      testnet feeds of Reflector, RedStone and Chainlink, and also guards
@@ -12,12 +12,15 @@
 #   4. runs ./scripts/replay-testnet.sh, which re-creates the February 2026
 #      attack against two demo pools on testnet, and ./scripts/blend-testnet.sh,
 #      which replays it against two pools running Blend's own contracts;
-#   5. writes every address and transaction hash to deployments/testnet.json.
+#   5. runs ./scripts/arena-testnet.sh, which deploys the stage behind the
+#      app's "Be the liar" page;
+#   6. writes every address and transaction hash to deployments/testnet.json.
 #
-# Needs: stellar (CLI 23+), jq, and Rust with the wasm32v1-none target.
+# Needs: stellar (CLI 30+), jq, python3, and Rust with the wasm32v1-none
+# target.
 
 source "$(dirname "$0")/lib.sh"
-need stellar; need jq; need cargo
+need stellar; need jq; need cargo; need python3
 
 [ "$NETWORK" = "testnet" ] || die "this script only deploys to testnet"
 
@@ -58,12 +61,14 @@ REFLECTOR_ASSETS="$(view "$REFLECTOR_CEX" assets || echo "[]")"
 # Reflector writes every 5 minutes. RedStone and Chainlink push a new price
 # when it moves past a deviation threshold, and otherwise only on a
 # heartbeat: on testnet their BTC, ETH and XLM updates were seen 40 minutes
-# to 2 hours apart, so they get a day plus 10 minutes. A feed that froze
-# inside that window and disagrees with the others is still dropped by the
-# spread check. Tighten these to each feed's published heartbeat on mainnet.
+# to 2 hours apart, so they get a day. That is also the most the guard
+# allows, because a Blend pool refuses any price older than 24 hours. A feed
+# that froze inside that window and disagrees with the others is still
+# dropped by the spread check. Tighten these to each feed's published
+# heartbeat on mainnet.
 REFLECTOR_MAX_AGE="${REFLECTOR_MAX_AGE:-0}"
-REDSTONE_MAX_AGE="${REDSTONE_MAX_AGE:-87000}"
-CHAINLINK_MAX_AGE="${CHAINLINK_MAX_AGE:-87000}"
+REDSTONE_MAX_AGE="${REDSTONE_MAX_AGE:-86400}"
+CHAINLINK_MAX_AGE="${CHAINLINK_MAX_AGE:-86400}"
 
 reflector_source() { # ticker
   if [ -n "$REFLECTOR_DEC" ] && jq -e --arg t "$1" 'map(select(.Other == $t)) | length > 0' \
@@ -131,11 +136,12 @@ jq -c '.live.assets[]' "$OUT" | while read -r a; do
   if try_invoke "checkpoint-$t${addr:+-$addr}" "$LIVE" "$DEPLOYER" checkpoint --asset "$asset" >/dev/null; then
     say "Baseline stored for $label"
   else
-    warn "No baseline for $label yet: the sources don't agree or aren't fresh right now (see logs)"
+    warn "No baseline for $label yet: every source has to be fresh and agree (see logs)"
   fi
 done
 
 "$ROOT/scripts/replay-testnet.sh"
 "$ROOT/scripts/blend-testnet.sh"
+"$ROOT/scripts/arena-testnet.sh"
 
 say "Done. Addresses and transaction hashes are in deployments/$NETWORK.json"

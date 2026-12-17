@@ -4,13 +4,33 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ## [Unreleased]
 
+### Security
+
+- **A majority of sources can no longer move the baseline** (AUDIT F-12, High).
+  Two pushed feeds out of three could raise it 20% every five minutes; a test
+  against Blend's pool drained it in 130 minutes. `checkpoint` now needs every
+  source to be fresh and to agree, and fails with the new error 13,
+  `NotUnanimous`.
+- **A disputed baseline no longer expires** (AUDIT F-13, High). With no baseline
+  stored, every source must agree, or the new verdict 5, `NoBaseline`.
+- Source and guard staleness limits are capped at 24 hours, the oldest price a
+  Blend pool accepts (AUDIT F-14).
+- `semver` is pinned to a fixed version (GHSA-rfgr-cjwv-66j6).
+
 ### Added
 
+- *Be the liar*: attack Parallax yourself on testnet, with no wallet
+  (`contracts/arena`, `scripts/arena-testnet.sh`, `#/liar`).
+- *Check a pool* reads mainnet pools, names the oracle behind them, and shows
+  which tokens two independent networks price today.
+- Refused borrows and a refused checkpoint are recorded as failed transactions
+  in both testnet replays.
+- Four more tests against Blend's pool, including two liars held for a week.
 - The February attack replayed against Blend's own pool contracts:
   `contracts/parallax/src/test/blend.rs` runs it on Blend's published pool,
   factory, backstop, emitter and Comet wasm (in `vendor/blend`, MIT), and
   `scripts/blend-testnet.sh` with the **Blend replay on testnet** workflow runs
-  it on testnet. Contract tests: 44.
+  it on testnet.
 - README: live app link, workflow badges, a judges guide, an evidence table and
   a comparison with Blend's oracle-aggregator.
 - `docs/VERIFICATION.md`, a dated list of checks with their results.
@@ -19,6 +39,10 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Changed
 
+- The app uses `@stellar/varial-sdk`: Freighter is now called Varial.
+- Wrong claims removed from the app and docs: an existing pool can't switch to
+  Parallax, because Blend fixes a pool's oracle at creation, and an asset with two
+  sources can't outvote a liar, only refuse.
 - Incident wording: about $10.2M was drained and about $7.3M later frozen, not
   "lost". AUDIT F-02 is now "partly fixed", because GitHub skips many
   scheduled runs. The live feeds page says testnet prices aren't market prices.

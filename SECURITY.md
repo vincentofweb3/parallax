@@ -8,8 +8,9 @@ it to secure real funds.
 
 Two things an integrator should know before anything else: in a Blend pool, a
 refusal also pauses liquidations and collateral withdrawals for that asset
-(repaying still works; see F-11 in `AUDIT.md`), and the jump check needs
-someone to call `checkpoint` regularly (F-02, F-07).
+(repaying still works; see F-11 in `AUDIT.md`), and the baseline moves only when
+every source agrees, so it needs regular `checkpoint` calls and an alert on any
+source that stays stale (F-07, F-15).
 
 ## Supported versions
 
@@ -41,10 +42,11 @@ Examples of what matters most:
 
 - a way to make `lastprice` return a price that a quorum of fresh sources
   doesn't agree on;
-- a way past the baseline jump check;
+- a way past the baseline jump check, or a way to move the baseline while any
+  source disagrees;
 - a way to change settings without the admin or before the timelock;
 - a way to make the guard panic on a read;
 - a secret or key committed anywhere in the repository or its history.
 
-Out of scope: the demo contracts' own economics (`mock-oracle`, `mini-lend`),
+Out of scope: the demo contracts' own economics (`mock-oracle`, `mini-lend`, `arena`),
 the oracles themselves, testnet outages, and issues that need the admin key.

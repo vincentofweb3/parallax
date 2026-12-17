@@ -339,3 +339,136 @@ fn blend_pool_on_parallax_pauses_when_two_feeds_are_pushed() {
     );
     assert_eq!(usdc_held(&f, &b, &b.pool.address), LENT - 4_000 * ONE);
 }
+
+/// The attack that broke the first version of Parallax: hold two of three
+/// feeds at $107 and call `checkpoint` whenever it is allowed. Back then the
+/// baseline climbed 20% per call and the pool was drained after 25 calls, 130
+/// minutes in. Now the honest feed's dissent freezes the baseline, however
+/// long the attacker keeps it up.
+#[test]
+fn blend_pool_on_parallax_outlasts_two_liars_for_a_week() {
+    let f = Fixture::new();
+    let b = blend_pool(&f, &f.px.address);
+    guard(&f, &b);
+    price(&f, &b, [USTRY_REAL; 3]);
+    let asset = Asset::Stellar(b.dustry.clone());
+    f.px.checkpoint(&asset);
+
+    let liars = [USTRY_PUMPED, USTRY_PUMPED, USTRY_REAL];
+    // Every five minutes for the first three hours, then hourly for a week.
+    let waits = std::iter::repeat_n(300, 36).chain(std::iter::repeat_n(3_600, 165));
+    for wait in waits {
+        f.advance(wait);
+        price(&f, &b, liars);
+        assert_eq!(
+            f.px.try_checkpoint(&asset).unwrap_err().unwrap(),
+            Error::NotUnanimous.into()
+        );
+        assert!(borrow(&b, GRAB).is_err());
+    }
+    assert_eq!(f.px.baseline(&asset).unwrap().price, px(USTRY_REAL));
+    assert_eq!(usdc_held(&f, &b, &b.pool.address), LENT);
+
+    // The moment the feeds tell the truth again, the pool is back.
+    price(&f, &b, [USTRY_REAL; 3]);
+    borrow(&b, 9_000 * ONE).unwrap();
+}
+
+/// The most two lying feeds can do is move the price by `max_jump_bps` (20%).
+/// At Blend's 75% collateral factor the loan is still worth less than the
+/// collateral behind it, so the pool is left whole.
+#[test]
+fn two_liars_inside_the_jump_limit_cannot_leave_bad_debt() {
+    let f = Fixture::new();
+    let b = blend_pool(&f, &f.px.address);
+    guard(&f, &b);
+    price(&f, &b, [USTRY_REAL; 3]);
+    f.px.checkpoint(&Asset::Stellar(b.dustry.clone()));
+
+    f.advance(60);
+    let nudged = USTRY_REAL * 12 / 10;
+    price(&f, &b, [nudged, nudged, USTRY_REAL]);
+    // 12,500 x $1.272 x 75% = $11,925, against $13,250 of real collateral.
+    borrow(&b, 11_900 * ONE).unwrap();
+    assert!(borrow(&b, 100 * ONE).is_err());
+    let collateral_value = COLLATERAL * USTRY_REAL / USDC_REAL;
+    assert!(usdc_held(&f, &b, &b.attacker) < collateral_value);
+}
+
+/// What no set of feeds can prove wrong: every source lying together. The
+/// baseline still limits it to 20% per five minutes, so the pool refuses for
+/// more than two hours, with a `refused` event on every attempt.
+#[test]
+fn every_source_lying_together_is_the_limit() {
+    let f = Fixture::new();
+    let b = blend_pool(&f, &f.px.address);
+    guard(&f, &b);
+    price(&f, &b, [USTRY_REAL; 3]);
+    let asset = Asset::Stellar(b.dustry.clone());
+    f.px.checkpoint(&asset);
+    let start = f.now();
+    loop {
+        f.advance(300);
+        price(&f, &b, [USTRY_PUMPED; 3]);
+        if f.px.lastprice(&asset).is_some() {
+            break;
+        }
+        assert!(borrow(&b, GRAB).is_err());
+        f.px.checkpoint(&asset);
+    }
+    assert!(f.now() - start >= 2 * 3_600);
+}
+
+/// Blend rejects prices older than 24 hours. Every price Parallax gives must
+/// pass that check, even when a heartbeat source is as old as it may be.
+#[test]
+fn blend_accepts_the_oldest_price_parallax_gives() {
+    let f = Fixture::new();
+    let b = blend_pool(&f, &f.px.address);
+    let day = crate::feeds::MAX_SOURCE_AGE;
+    for (token, ticker, tag) in [(&b.dustry, "USTRY", 10u8), (&b.dusdc, "USDC", 11u8)] {
+        let sources = vec![
+            &f.env,
+            Source {
+                label: symbol_short!("reflector"),
+                feed: Feed::Sep40(f.reflector.address.clone(), Asset::Stellar(token.clone())),
+                decimals: REFLECTOR_DEC,
+                max_age: 0,
+            },
+            Source {
+                label: symbol_short!("redstone"),
+                feed: Feed::RedStone(f.redstone.address.clone(), String::from_str(&f.env, ticker)),
+                decimals: 8,
+                max_age: day,
+            },
+            Source {
+                label: symbol_short!("chainlink"),
+                feed: Feed::Chainlink(f.chainlink.address.clone(), f.data_id(tag)),
+                decimals: CHAINLINK_DEC,
+                max_age: day,
+            },
+        ];
+        f.px.add_asset(&Asset::Stellar(token.clone()), &sources);
+    }
+    price(&f, &b, [USTRY_REAL; 3]);
+    let asset = Asset::Stellar(b.dustry.clone());
+    f.px.checkpoint(&asset);
+    let redstone_at = |age: u64| {
+        f.redstone.set(
+            &String::from_str(&f.env, "USTRY"),
+            &((USTRY_REAL * 100) as u128),
+            &((f.now() - age) * 1000),
+        );
+    };
+
+    // Exactly 24 hours old: the oldest reading used, and Blend takes it.
+    redstone_at(day);
+    assert_eq!(f.px.lastprice(&asset).unwrap().timestamp, f.now() - day);
+    borrow(&b, 1_000 * ONE).unwrap();
+
+    // One second older: Parallax leaves it out, so Blend never sees it.
+    redstone_at(day + 1);
+    assert_eq!(f.px.check(&asset).sources_used, 2);
+    assert_eq!(f.px.lastprice(&asset).unwrap().timestamp, f.now());
+    borrow(&b, 1_000 * ONE).unwrap();
+}

@@ -1,29 +1,25 @@
 import { useState } from "react";
 
-import { StrKey } from "@stellar/stellar-sdk";
 import {
-  ContractClient,
   DEFAULT_CONFIG,
   ReadStatus,
-  TESTNET_ORACLES,
   Verdict,
   VERDICT_TEXT,
   deviationBps,
   evaluate,
   formatPrice,
   otherAsset,
-  stellarAsset,
   toScaled,
 } from "@parallax-oracle/client";
 
 import { CodeBlock } from "../components/CodeBlock";
 import { ContractLink } from "../components/Ext";
+import { PoolCheck } from "../components/PoolCheck";
 import { PARALLAX_DECIMALS, sourceName } from "../lib/feeds";
 import { pct } from "../lib/format";
-import { REPO_URL, deployment, liveParallax, network, short } from "../lib/network";
+import { REPO_URL, deployment, liveParallax } from "../lib/network";
 import { href } from "../lib/router";
 
-const BLEND_SAMPLE_POOL = "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
 const PARALLAX_ID = deployment?.live.parallax ?? "<PARALLAX_CONTRACT_ID>";
 
 interface Tab {
@@ -132,25 +128,6 @@ that pushes one feed 100x and checks that the borrow is refused.`,
 
 type TryResult = { tone: "ok" | "drift" | "bad"; text: string; note: string };
 
-interface PoolCheck {
-  id: string;
-  oracle: string;
-  status: number;
-  maxPositions: number;
-  reserves: { address: string; symbol: string; guarded: number | null }[];
-  usesParallax: boolean;
-}
-
-const POOL_STATUS: Record<number, string> = {
-  0: "Admin active",
-  1: "Active",
-  2: "Admin on ice",
-  3: "On ice",
-  4: "Admin frozen",
-  5: "Frozen",
-  6: "Setup",
-};
-
 /** The coverage the deploy script sets up, used until a deployment exists. */
 const PLANNED_COVERAGE = [
   { symbol: "BTC", address: null as string | null, sources: ["reflector", "redstone", "chainlink"] },
@@ -162,8 +139,6 @@ const PLANNED_COVERAGE = [
 export function Integrate() {
   const [tab, setTab] = useState(0);
   const [tryState, setTryState] = useState<{ busy: boolean; result?: TryResult }>({ busy: false });
-  const [poolId, setPoolId] = useState("");
-  const [pool, setPool] = useState<{ busy: boolean; result?: PoolCheck; error?: string }>({ busy: false });
 
   const cur = TABS[tab];
   const coverage = deployment
@@ -237,61 +212,6 @@ export function Integrate() {
       },
     });
   }
-
-  async function checkPool(id: string) {
-    const trimmed = id.trim();
-    setPoolId(trimmed);
-    if (!StrKey.isValidContract(trimmed)) {
-      setPool({ busy: false, error: "That isn't a contract ID. It should start with C and be 56 characters long." });
-      return;
-    }
-    setPool({ busy: true });
-    try {
-      const c = new ContractClient(trimmed, network);
-      const [config, reserveList] = await Promise.all([c.read("get_config"), c.read("get_reserve_list")]);
-      const cfg = config as { oracle: string; status: number; max_positions: number };
-      const reserves = await Promise.all(
-        (reserveList as string[]).map(async (address) => {
-          let symbol = short(address);
-          try {
-            symbol = String(await new ContractClient(address, network).read("symbol"));
-          } catch {
-            // Not every token answers symbol(); fall back to its address.
-          }
-          let guarded: number | null = null;
-          if (liveParallax) {
-            try {
-              guarded = (await liveParallax.sources(stellarAsset(address))).length;
-            } catch {
-              guarded = null;
-            }
-          }
-          return { address, symbol: symbol === "native" ? "XLM" : symbol, guarded };
-        }),
-      );
-      setPool({
-        busy: false,
-        result: {
-          id: trimmed,
-          oracle: String(cfg.oracle),
-          status: Number(cfg.status),
-          maxPositions: Number(cfg.max_positions),
-          reserves,
-          usesParallax: Boolean(liveParallax && String(cfg.oracle) === liveParallax.contractId),
-        },
-      });
-    } catch (e) {
-      const text = e instanceof Error ? e.message : String(e);
-      setPool({
-        busy: false,
-        error: /get_config|non-existent|MissingValue|not found/i.test(text)
-          ? "That contract doesn't answer like a Blend v2 pool on testnet."
-          : `The pool couldn't be read: ${text}`,
-      });
-    }
-  }
-
-  const covered = pool.result?.reserves.filter((r) => r.guarded && r.guarded >= DEFAULT_CONFIG.minQuorum).length ?? 0;
 
   return (
     <div className="wrap integrate">
@@ -380,107 +300,7 @@ export function Integrate() {
         </div>
       </section>
 
-      <section className="panel pool-check" aria-labelledby="pool-title">
-        <div className="panel__head">
-          <h2 id="pool-title">Check a pool</h2>
-          <span className="small muted">Free read · no wallet</span>
-        </div>
-        <div className="panel__body">
-          <p className="muted-2">
-            Paste a Blend v2 pool's contract ID on testnet to see which oracle it trusts and whether Parallax covers its
-            reserves.
-          </p>
-          <form
-            className="pool-check__form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void checkPool(poolId);
-            }}
-          >
-            <label className="field">
-              Pool contract ID
-              <input
-                className="input"
-                value={poolId}
-                onChange={(e) => setPoolId(e.target.value)}
-                placeholder="C…"
-                spellCheck={false}
-                autoComplete="off"
-                aria-invalid={Boolean(pool.error)}
-              />
-            </label>
-            <div className="pool-check__actions">
-              <button type="submit" className="btn btn--primary btn--small" disabled={pool.busy || !poolId.trim()}>
-                {pool.busy ? <><span className="spinner" /> Reading the pool…</> : "Check pool"}
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost btn--small"
-                onClick={() => {
-                  setPoolId(BLEND_SAMPLE_POOL);
-                  void checkPool(BLEND_SAMPLE_POOL);
-                }}
-              >
-                Use Blend's testnet pool
-              </button>
-            </div>
-          </form>
-          {pool.error && <p className="note note--refused" role="alert">{pool.error}</p>}
-          {pool.result && (
-            <div className={`pool-check__result${pool.result.usesParallax ? " is-ok" : " is-drift"}`}>
-              <div className="pool-check__title">
-                <strong className="mono">{short(pool.result.id, 6, 4)}</strong>
-                <span className={`status ${pool.result.usesParallax ? "status--ok" : "status--drift"}`}>
-                  {pool.result.usesParallax ? "Guarded by Parallax" : "Not on Parallax"}
-                </span>
-              </div>
-              <dl className="settings">
-                <div>
-                  <dt>Oracle now</dt>
-                  <dd>
-                    <ContractLink id={pool.result.oracle} />
-                    {pool.result.oracle === TESTNET_ORACLES.reflector.dex ? " (Reflector DEX)" : ""}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Status</dt>
-                  <dd>{POOL_STATUS[pool.result.status] ?? pool.result.status}</dd>
-                </div>
-                <div>
-                  <dt>Reserves</dt>
-                  <dd>{pool.result.reserves.map((r) => r.symbol).join(", ") || "None"}</dd>
-                </div>
-                <div>
-                  <dt>Parallax covers</dt>
-                  <dd>
-                    {liveParallax
-                      ? `${covered} of ${pool.result.reserves.length} reserves`
-                      : "Known once Parallax is deployed"}
-                  </dd>
-                </div>
-              </dl>
-              {liveParallax && (
-                <ul className="pool-check__reserves">
-                  {pool.result.reserves.map((r) => (
-                    <li key={r.address}>
-                      <span className="mono">{r.symbol}</span>
-                      <span className="small muted mono">{short(r.address)}</span>
-                      <span className={`status ${r.guarded ? "status--ok" : "status--muted"}`}>
-                        {r.guarded ? `${r.guarded} sources` : "Not guarded yet"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="small muted-2">
-                {pool.result.usesParallax
-                  ? "Every price this pool uses comes from the median of independent sources."
-                  : "This pool's oracle isn't Parallax. A new pool with the same settings and Parallax as its oracle would read every configured source for each covered reserve."}
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
+      <PoolCheck />
 
       <section className="panel coverage" aria-labelledby="coverage-title">
         <div className="panel__head">

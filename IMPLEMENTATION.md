@@ -17,7 +17,7 @@ exposure.
 
 Parallax is a drop-in SEP-40 price contract. A pool points at Parallax instead
 of one oracle, and Parallax answers only when independent oracles agree and
-the price hasn't jumped further than a set amount in one window. The pool's
+the price hasn't jumped too far from the last one they all agreed on. The pool's
 code doesn't change, because a refusal is the `None` that SEP-40 pools already
 handle as "no price".
 
@@ -27,7 +27,8 @@ handle as "no price".
 |---|---|
 | No change to the pool | Parallax implements SEP-40 (`base`, `assets`, `decimals`, `resolution`, `lastprice`, `price`, `prices`) and returns `None` when it refuses |
 | One bad oracle can't move the price | Median of at least two fresh sources, with outliers beyond `max_spread_bps` dropped or refused |
-| All oracles going wrong together can't move it quickly | A baseline that may move at most `max_jump_bps` per `resolution` window |
+| A majority of bad oracles can't move it far, ever | A baseline that moves only when every source agrees |
+| All oracles going wrong together can't move it quickly | The baseline moves at most `max_jump_bps` per `resolution` window |
 | One broken oracle can't break the guard | Every source is read through a `try_` call; a failure is counted, not thrown |
 | Every decision can be explained | `check(asset)` returns each reading, its status and its distance from the median |
 | Settings can't change under a pool without warning | Every change except adding a new asset waits for a timelock |
@@ -55,18 +56,30 @@ alone is the situation Parallax exists to prevent.
 every source. RedStone and Chainlink update hourly on testnet (their heartbeat),
 so the live guard refused every asset with "too few fresh sources" even though
 the three prices agreed. Each `Source` now carries its own `max_age` (0 means
-"use the guard's limit"), capped at 7 days. The deploy script sets Reflector to
-the guard's 10 minutes and RedStone and Chainlink to one day plus 10 minutes.
-See finding F-01 in [`AUDIT.md`](AUDIT.md).
+"use the guard's limit"), capped at 24 hours because a Blend pool rejects any older
+price. The deploy script sets Reflector to the guard's 10 minutes and RedStone and
+Chainlink to 24 hours. See findings F-01 and F-14 in [`AUDIT.md`](AUDIT.md).
 
-**Baseline with a permissionless checkpoint.** A coordinated move of every
-source is the case a median can't catch. The baseline catches it: a new median
-more than `max_jump_bps` (20%) from a recent baseline is refused. Anyone may
-call `checkpoint` once per `resolution` (5 minutes) per asset, and a fresh
-baseline can only move `max_jump_bps` per call, so even a set of sources that
-all go wrong can only walk the baseline slowly. A baseline older than
-`baseline_max_age` (1 day) is replaced outright, so a guard that nobody
-checkpointed for a day recovers by itself.
+**A majority sets the price; only everyone sets the memory.** A coordinated move
+of most sources is the case a median can't catch. The baseline catches it: a new
+median more than `max_jump_bps` (20%) away is refused. Anyone may call
+`checkpoint` once per `resolution` (5 minutes) per asset to update the baseline,
+which raises the question of who may move it.
+
+The first version let any accepted price do it, 20% per call. That was a hole:
+two pushed sources out of three could walk the baseline up in small steps, and a
+test against Blend's pool drained it in 130 minutes (AUDIT F-12). They could also
+wait a day for the baseline to expire (F-13). Now the two jobs have different
+bars. A quorum is enough to price an asset near the baseline, so one late or
+broken source doesn't pause a pool. Moving the baseline, replacing an old one or
+storing the first one needs **every** source to be fresh and to agree. One
+honest source is then enough to keep the others from rewriting history, for as
+long as it keeps disagreeing.
+
+What it costs: a source that dies for good freezes the baseline until the admin
+replaces it (F-15). What it can't do: when every source lies together nobody
+dissents, and the 20% step only slows them down. In a real crash every source
+reports the move, so the baseline follows it.
 
 **Timestamp of the answer.** An accepted price carries the timestamp of the
 oldest agreeing reading, so a pool that checks age sees the most conservative
@@ -94,7 +107,7 @@ checked or saturating `i128`/`u128` operations, and the release profile keeps
   missing contract becomes `None`. RedStone timestamps are converted from
   milliseconds. When a source is added, SEP-40 decimals are checked against the
   oracle's own `decimals()`, RedStone must use 8, and `max_age` must be at most
-  7 days.
+  24 hours.
 - `guard.rs` holds the pure decision described in `ARCHITECTURE.md`, with the
   reading statuses and verdicts recorded for every source.
 - `lib.rs` is the public interface. `lastprice` emits `refused` or `outlier`
@@ -111,6 +124,10 @@ checked or saturating `i128`/`u128` operations, and the release profile keeps
   `repay` and `withdraw`, priced by any SEP-40 contract with a collateral
   factor. It exists to show the attack and the defence on chain; it is not a
   production pool.
+- `contracts/arena`: the stage behind *Be the liar*. It deploys a private guard,
+  three feeds and two pools for each visitor and plays the issuer, the lender and
+  the borrower, so a visitor needs no wallet, tokens or trustlines. It uses the
+  same compiled guard as everything else.
 
 ### Client (`packages/parallax-js`)
 
@@ -124,7 +141,7 @@ is a line-for-line TypeScript port of the decision so the app can simulate
 ### Keeper (`services/keeper`)
 
 A small Node service. Each pass reads the guarded assets, runs `check` on each,
-calls `checkpoint` when the price is agreed and the last baseline is older than
+calls `checkpoint` when every source agrees and the last baseline is older than
 the resolution, and logs each source's status, age and price. It stores
 `refused` and `outlier` events as JSON lines and serves `/health`, `/status`
 and `/events`. It runs every 15 minutes from the **Keeper** GitHub Action with a
@@ -132,8 +149,11 @@ fresh Friendbot key, so no secret is stored anywhere.
 
 ### Web app (`app`)
 
-Pages: overview, live feeds dashboard, attack replay, integration guide, docs
-and a 404 page. The dashboard reads the deployed guard and shows every source,
+Pages: overview, live feeds dashboard, *Be the liar*, attack replay, integration
+guide, docs and a 404 page. *Be the liar* plays on testnet with a throwaway key made
+in the tab. The integration guide's *Check a pool* reads any Blend pool on mainnet
+or testnet, names the oracle behind it, and runs the guard's rules over Reflector
+and RedStone for each of its tokens. The dashboard reads the deployed guard and shows every source,
 its age against its own limit, its distance from the median and the verdict,
 with "what if" toggles that run the TypeScript port. The replay page walks
 through the recorded testnet transactions. Light and dark themes share one set
@@ -146,7 +166,10 @@ is deployed or RPC is unreachable, the app shows demo data and says so.
   Friendbot, deploys the guard over the real testnet feeds, stores a baseline
   for each asset, runs the replay and writes `deployments/testnet.json`.
 - `scripts/replay-testnet.sh` deploys the demo oracle, tokens and two pools and
-  records each step's transaction hash.
+  records each step's transaction hash, including the refused borrows, which are
+  sent so that they fail on the ledger.
+- `scripts/blend-testnet.sh` does the same with Blend's own contracts, and
+  `scripts/arena-testnet.sh` deploys the arena and fills its treasury.
 - `.github/workflows/ci.yml` runs `cargo fmt`, `clippy -D warnings`,
   `cargo test`, the wasm build, the TypeScript builds, typecheck and tests.
 - `.github/workflows/deploy-testnet.yml` runs the deploy script and commits the
@@ -157,11 +180,12 @@ is deployed or RPC is unreachable, the app shows demo data and says so.
 
 | Suite | Count | Run with |
 |---|---|---|
-| Guard contract (`test.rs`) | 36 | `cargo test -p parallax` |
+| Guard contract (`test.rs`) | 39 | `cargo test -p parallax` |
 | Math (`math.rs`) | 5 | `cargo test -p parallax math` |
-| Against Blend's pool wasm (`test/blend.rs`) | 3 | `cargo test -p parallax blend` |
-| Client: guard port and ScVal | 22 | `npm test -w packages/parallax-js` |
-| Keeper | 3 | `npm test -w services/keeper` |
+| Against Blend's pool wasm (`test/blend.rs`) | 7 | `cargo test -p parallax blend` |
+| Arena | 4, plus 1 on the compiled contracts | `cargo test -p arena`, then `-- --ignored` after a build |
+| Client: guard port and ScVal | 25 | `npm test -w packages/parallax-js` |
+| Keeper | 4 | `npm test -w services/keeper` |
 
 What the contract tests cover:
 
@@ -169,9 +193,10 @@ What the contract tests cover:
   per-source staleness, no quorum, one poisoned source dropped, the `Refuse`
   policy, no two agreeing, zero and negative prices, future timestamps, a
   failing source, missing feeds, unknown assets, overflow.
-- **Baseline:** rate limit, needing an agreed price, refusing a coordinated
-  jump, walking the baseline slowly, resetting a stale baseline, turning the
-  check off.
+- **Baseline:** rate limit, needing every source to agree, refusing a coordinated
+  jump, a majority failing to move it, a disputed baseline never expiring, no
+  baseline yet, walking it slowly when all agree, replacing an old one, turning
+  the check off.
 - **SEP-40 compatibility:** Stellar assets addressed the way Blend asks for
   them.
 - **Admin:** constructor validation, admin-only `add_asset`, source validation,
@@ -187,7 +212,9 @@ What the contract tests cover:
   feed lends out 950,000 of its 1,000,000 DUSDC; the pool on Parallax refuses
   the same borrow with Blend's own health-factor error and still allows an
   honest one; with two feeds pushed, borrowing, withdrawing collateral and
-  liquidating all stop and repaying still works.
+  liquidating all stop and repaying still works. Two feeds that keep lying for a
+  week get nothing; two that stay inside the 20% limit can't leave bad debt; and
+  all three lying together is shown as the limit it is.
 
 The client tests check the TypeScript port against the same cases, so the app's
 simulations match the contract.
@@ -195,11 +222,14 @@ simulations match the contract.
 ## 6. What runs on testnet
 
 The current deployment is in [`deployments/testnet.json`](deployments/testnet.json)
-and the README's "Deployed on testnet" table. On 14 December 2026 the deploy
+and the README's "Deployed on testnet" table. On 17 December 2026 the deploy
 stored a baseline for BTC, ETH, XLM and native XLM by its token contract from
-agreeing oracles, and a keeper pass accepted all four. The replay recorded the
-single-feed pool being drained, the guarded borrow being refused, and the
-baseline refusal pausing the guarded pool.
+agreeing oracles. Both replays recorded the single-feed pool being drained, the
+guarded borrow failing on the ledger, and the baseline refusal pausing the
+guarded pool. The Blend replay also recorded two patient feeds failing to store
+$1.25 as the new baseline. The arena was deployed in the same run. The guard from
+14 December still exists with the old rules, because Parallax has no upgrade
+function; nothing points at it any more.
 
 | Part | State |
 |---|---|
@@ -217,9 +247,13 @@ baseline refusal pausing the guarded pool.
 - Parallax trusts that its sources are independent. Three feeds that all read
   the same exchange are one source in practice; choosing sources is the
   deployer's job (`docs/oracles.md` lists what exists).
-- The baseline depends on someone calling `checkpoint`. If nobody does for
-  longer than `baseline_max_age`, the jump check is skipped until the next
-  checkpoint (the median and quorum checks still apply).
+- If every source lies together, Parallax only slows them down: 20% per five
+  minutes, more than two hours for a February-sized lie.
+- The baseline moves only when every source agrees, so a source that dies for
+  good freezes it until the admin replaces that source (AUDIT F-15).
+- Following a real move depends on someone calling `checkpoint`. If nobody does for
+  longer than `baseline_max_age` and every source agrees, the jump check is
+  skipped until the next checkpoint.
 - After a real, fast market move larger than `max_jump_bps`, Parallax refuses
   until the baseline has walked to the new price, about one `resolution` per
   20% step. That is the trade it makes for safety.

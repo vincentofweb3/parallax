@@ -37,7 +37,7 @@ export interface Source {
   /**
    * Longest this source may go without an update, in seconds, or 0 to use
    * the guard's `maxAge`. Heartbeat-based push oracles need their heartbeat
-   * plus a margin here.
+   * here. At most 24 hours, the oldest price a Blend pool accepts.
    */
   maxAge: number;
 }
@@ -70,6 +70,7 @@ export enum Verdict {
   NoQuorum = 2,
   Disagreement = 3,
   BaselineJump = 4,
+  NoBaseline = 5,
 }
 
 export interface Reading {
@@ -117,6 +118,7 @@ export const PARALLAX_ERRORS: Record<number, string> = {
   10: "BaselineTooRecent",
   11: "InvalidParams",
   12: "TooManyAssets",
+  13: "NotUnanimous",
 };
 
 /** Plain-language description of each verdict, for UIs and logs. */
@@ -126,6 +128,7 @@ export const VERDICT_TEXT: Record<Verdict, string> = {
   [Verdict.NoQuorum]: "Refused: too few fresh sources",
   [Verdict.Disagreement]: "Refused: the sources disagree",
   [Verdict.BaselineJump]: "Refused: the price jumped too far from its baseline",
+  [Verdict.NoBaseline]: "Refused: the sources disagree and no baseline is stored to settle it",
 };
 
 export const STATUS_TEXT: Record<ReadStatus, string> = {

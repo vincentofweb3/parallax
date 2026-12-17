@@ -1,6 +1,6 @@
 /**
  * One keeper pass: for every guarded asset, read the guard's report and,
- * when the price is agreed and the baseline is due, store a checkpoint.
+ * when every source agrees and the baseline is due, store a checkpoint.
  *
  * `checkpoint` is permissionless and rate-limited on chain, so running
  * several keepers is safe: the loser of a race just gets BaselineTooRecent.
@@ -18,6 +18,7 @@ import {
   assetKey,
   assetLabel,
   formatPrice,
+  unanimous,
 } from "@parallax-oracle/client";
 
 export interface AssetStatus {
@@ -44,9 +45,13 @@ export interface Logger {
   warn(msg: string): void;
 }
 
-/** Whether a checkpoint is worth sending now. */
+/**
+ * Whether a checkpoint is worth sending now. The contract stores a baseline
+ * only when every source agrees, so a price carried by a majority is not
+ * worth a transaction: it would fail with NotUnanimous.
+ */
 export function checkpointDue(report: Report, baselineTimestamp: number | null, resolution: number, now: number): boolean {
-  if (report.verdict !== Verdict.Accepted) return false;
+  if (report.verdict !== Verdict.Accepted || !unanimous(report)) return false;
   if (baselineTimestamp === null) return true;
   return now - baselineTimestamp >= resolution;
 }

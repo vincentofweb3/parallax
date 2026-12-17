@@ -738,6 +738,7 @@
     [],
     [],
     [],
+    [],
     []
   ],
   "ledger": {
@@ -1024,7 +1025,7 @@
                       "symbol": "price"
                     },
                     "val": {
-                      "i128": "12720000"
+                      "i128": "10600000"
                     }
                   },
                   {
@@ -1032,7 +1033,7 @@
                       "symbol": "timestamp"
                     },
                     "val": {
-                      "u64": "1771761960"
+                      "u64": "1771761600"
                     }
                   }
                 ]
@@ -2685,45 +2686,5 @@
       }
     ]
   },
-  "events": [
-    {
-      "event": {
-        "ext": "v0",
-        "contract_id": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4",
-        "type": "contract",
-        "body": {
-          "v0": {
-            "topics": [
-              {
-                "symbol": "baseline"
-              },
-              {
-                "vec": [
-                  {
-                    "symbol": "Stellar"
-                  },
-                  {
-                    "address": "CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A"
-                  }
-                ]
-              }
-            ],
-            "data": {
-              "map": [
-                {
-                  "key": {
-                    "symbol": "price"
-                  },
-                  "val": {
-                    "i128": "12720000"
-                  }
-                }
-              ]
-            }
-          }
-        }
-      },
-      "failed_call": false
-    }
-  ]
+  "events": []
 }

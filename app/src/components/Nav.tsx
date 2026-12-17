@@ -7,6 +7,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 const LINKS: { page: Exclude<Page, "missing" | "home">; label: string }[] = [
   { page: "feeds", label: "Live feeds" },
+  { page: "liar", label: "Be the liar" },
   { page: "replay", label: "Attack replay" },
   { page: "integrate", label: "Integrate" },
   { page: "docs", label: "Docs" },

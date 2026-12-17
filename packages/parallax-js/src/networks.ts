@@ -16,6 +16,15 @@ export const TESTNET: NetworkOptions = {
 
 export const MAINNET_PASSPHRASE = Networks.PUBLIC;
 
+/**
+ * Mainnet through a public RPC listed in the Stellar docs. It is shared and
+ * rate-limited, so pass your own `rpcUrl` for anything but light reads.
+ */
+export const MAINNET: NetworkOptions = {
+  rpcUrl: "https://mainnet.sorobanrpc.com",
+  networkPassphrase: Networks.PUBLIC,
+};
+
 /** Oracle contracts on testnet, as published by each provider. */
 export const TESTNET_ORACLES = {
   reflector: {
@@ -79,6 +88,34 @@ export interface Deployment {
     naivePool: string;
     guardedPool: string;
     attacker: string;
-    transactions: { step: string; hash: string; ok: boolean; note: string }[];
+    transactions: ReplayStep[];
   };
+  /** The same attack on Blend's own pool contracts. */
+  blend?: {
+    wasmHashes: Record<string, string>;
+    parallax: string;
+    naivePool: string;
+    guardedPool: string;
+    attacker: string;
+    transactions: ReplayStep[];
+  };
+  /** The stage behind the app's "Be the liar" page. */
+  arena?: {
+    contract: string;
+    wasmHash: string;
+    guardWasmHash: string;
+    collateral: string;
+    debt: string;
+  };
+}
+
+/**
+ * One recorded step. `ok` is false when the contract refused, in which case
+ * `hash` is the failed transaction.
+ */
+export interface ReplayStep {
+  step: string;
+  hash: string;
+  ok: boolean;
+  note: string;
 }
