@@ -9,6 +9,8 @@
 **Live app: [parallax-2neb.vercel.app](https://parallax-2neb.vercel.app/)** · reads the real
 contracts on Stellar testnet from your browser, no wallet needed.
 
+**Demo film, 1 min 54 s: [Two can lie. It remembers.](https://youtu.be/vlDoqe1BPMQ)**
+
 **A price guard for Stellar lending pools.** Parallax is a Soroban contract that
 sits between a lending pool and several price oracles. It speaks SEP-40, so a
 pool calls it exactly as it would call a single oracle, but behind that one call
@@ -61,7 +63,7 @@ The dated list of checks is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 | The pool code tested is the code Blend deploys today | Blend's v2.1 pool factory on mainnet, [`CACUXR…63AL`](https://stellar.expert/explorer/public/contract/CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL), creates pools from wasm `a41fc53d…`, the same bytes as [`vendor/blend/pool.wasm`](vendor/blend) |
 | Two liars can't win by waiting | On testnet: two feeds agree on $1.25 and [Parallax won't remember it](https://stellar.expert/explorer/testnet/tx/7dd7dd55bb37e9fc4860c1307b28516f96f2913e83e325764662a9404b54072a) (error 13, `NotUnanimous`). In a test, two feeds held at $107 for seven days, through 201 tries at a new baseline and a loan, get nothing from Blend's pool: `blend_pool_on_parallax_outlasts_two_liars_for_a_week` in [`blend.rs`](contracts/parallax/src/test/blend.rs) |
 | You can attack it yourself | [Be the liar](https://parallax-2neb.vercel.app/#/liar) plays against contract [`CCCAZC…6G4J`](https://stellar.expert/explorer/testnet/contract/CCCAZCTIJ4U4VZEXVUFAJF63R7XFTHX6VDRUFTAXKSSWCX2OBEFI6G4J) with real testnet transactions and no wallet |
-| It builds and its tests pass | [CI](https://github.com/vincentofweb3/parallax/actions/workflows/ci.yml): fmt, clippy, 51 guard tests, 5 arena tests, 1 mock test, 25 client tests, 4 keeper tests, typecheck and build |
+| It builds and its tests pass | [CI](https://github.com/vincentofweb3/parallax/actions/workflows/ci.yml): fmt, clippy, 51 guard tests, 5 arena tests, 1 mock test, 26 client tests, 4 keeper tests, typecheck and build |
 | The deploys are reproducible | [Deploy to testnet](https://github.com/vincentofweb3/parallax/actions/workflows/deploy-testnet.yml) and [Blend replay on testnet](https://github.com/vincentofweb3/parallax/actions/workflows/blend-testnet.yml) run from a fresh throwaway key; every address is in [`deployments/testnet.json`](deployments/testnet.json) |
 
 What is **not** proven: there is no third-party audit, nothing is on mainnet,
@@ -87,7 +89,7 @@ price they all agreed on, so the pool pauses instead of being drained.
 
 | Stop | Open | What to look at |
 |---|---|---|
-| 1 | [Overview](https://parallax-2neb.vercel.app/#/) | The eight-second loop shows the attack side by side: the pool on one feed empties, the pool on Parallax keeps every token. |
+| 1 | [Overview](https://parallax-2neb.vercel.app/#/) | Three feeds are drawn by a chart recorder. Drag a pen to make its feed lie, then a second, and watch what Parallax answers. Below are the February attack rerun with a transaction for each result, one read worked through step by step, and how far each kind of lie gets. |
 | 2 | [Be the liar](https://parallax-2neb.vercel.app/#/liar) | Attack it yourself. The page makes a throwaway testnet key and deploys a guard, three feeds and two pools just for you. Make one feed lie, then two, then try to make Parallax remember the lie. Every move is a transaction you can open. |
 | 3 | [Live feeds](https://parallax-2neb.vercel.app/#/feeds) | Real prices from Reflector, RedStone and Chainlink right now, each source's age and distance from the median, and the four checks the contract ran. Press **Push RedStone 6% off** or **Let Chainlink go stale** to watch the guard react (a simulation in the page; it never touches the contract). |
 | 4 | [Attack replay](https://parallax-2neb.vercel.app/#/replay) | The February attack, rebuilt on testnet in eleven steps. Every step links to its real transaction, so you can check each claim on stellar.expert. Watch step 7 (the pushed feed is dropped) and step 10 (two pushed feeds are still refused). Below the steps, the same attack runs on Blend's own pool contracts, followed by two patient liars who can't change what Parallax remembers. |
@@ -276,7 +278,7 @@ docs/             Oracle addresses and where each was checked.
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |
 | [`docs/oracles.md`](docs/oracles.md) | Oracle contract addresses on testnet and mainnet, with sources |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Dated checks with links to each run and transaction |
-| [`docs/DEMO.md`](docs/DEMO.md) | The demo film, shot by shot |
+| [`docs/DEMO.md`](docs/DEMO.md) | The demo film, shot by shot. [Watch it on YouTube](https://youtu.be/vlDoqe1BPMQ) |
 
 ### What's live and what's demo
 

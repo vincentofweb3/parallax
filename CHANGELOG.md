@@ -39,6 +39,19 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Changed
 
+- The landing page opens with a chart recorder: three feeds, a pen you can drag
+  to make each one lie, and Parallax's answer, judged in the browser by the
+  guard's own rules. It replaces the orbit, the looping demo and the card rows.
+  Below it are the February attack rerun with a transaction for each result, one
+  read worked through step by step, a chart of how far each kind of lie gets,
+  the limits, and common questions.
+- The demo film is on YouTube: https://youtu.be/vlDoqe1BPMQ. The README and the
+  landing page link to it.
+- *Live feeds* lists refusals under the chart, so the chart card is no longer
+  mostly empty.
+- The client gives up on a request after 20 seconds, and on a transaction soon
+  after it can no longer land. Before, a dropped connection could leave *Be the
+  liar* waiting for minutes without a word.
 - The app uses `@stellar/varial-sdk`: Freighter is now called Varial.
 - Wrong claims removed from the app and docs: an existing pool can't switch to
   Parallax, because Blend fixes a pool's oracle at creation, and an asset with two
