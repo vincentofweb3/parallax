@@ -26,7 +26,7 @@ const EVENTS_CODE = `// Emitted by lastprice() when it gives no price.
 #[contractevent(topics = ["refused"])]
 pub struct Refused {
     #[topic] pub asset: Asset,
-    pub verdict: Verdict,  // NoQuorum | Disagreement | BaselineJump | UnknownAsset
+    pub verdict: Verdict,  // NoQuorum | Disagreement | BaselineJump | NoBaseline | UnknownAsset
     pub fresh: u32,        // fresh sources it had
 }
 
@@ -41,7 +41,7 @@ pub struct OutlierDropped {
 // Also: baseline, asset_added, proposed, executed, cancelled.`;
 
 const CHECK_CODE = `check(asset) -> Report {
-    verdict: Accepted | UnknownAsset | NoQuorum | Disagreement | BaselineJump,
+    verdict: Accepted | UnknownAsset | NoQuorum | Disagreement | BaselineJump | NoBaseline,
     price, timestamp, sources_used, outliers, baseline,
     readings: [{ label, price, timestamp, status, deviation_bps }],
 }`;
@@ -53,11 +53,15 @@ const FAQ: [string, string][] = [
   ],
   [
     "What if two sources are wrong together?",
-    "The median follows them, but the baseline check compares it with the last stored baseline. A jump of more than 20% from a baseline under 24 hours old gives no price. That is the second case in the attack replay.",
+    "They win the vote, so the median follows them, but they can't change what Parallax remembers. A price more than 20% from the baseline is refused, and the baseline moves only when every source agrees, so it holds for as long as one honest source keeps disagreeing. Within 20%, the two can shift the price, but not repeatedly. You can try it on the Be the liar page.",
+  ],
+  [
+    "What if every source lies together?",
+    "Then there is no honest source left to disagree, and no oracle guard can tell. Parallax still refuses the jump and lets the baseline follow at most 20% every 5 minutes, which gives people time to react: the pushed price in the replay would take at least two hours. This is why the sources have to be independent.",
   ],
   [
     "Doesn't the baseline check block real crashes?",
-    "It pauses borrowing until someone stores a new baseline. checkpoint() is open to anyone, runs at most once per 5 minutes, and moves the baseline at most 20% per call while the old one is fresh, so an attacker can't walk it 100 times in one go. A baseline older than 24 hours is replaced outright.",
+    "It pauses borrowing until the baseline catches up. In a real crash every source reports the new price, so anyone can call checkpoint(), once per 5 minutes, and each call moves the baseline up to 20% towards it. If one source is stuck or offline during the crash, the baseline waits until that source is back or the admin replaces it through the timelock. That is the cost of not letting a majority rewrite it.",
   ],
   [
     "What happens to a pool when there is no price?",
@@ -167,7 +171,7 @@ export function Docs({ section }: { section: string | null }) {
             <li>Leave out any read older than the staleness limit. Stop with NoQuorum if fewer than the quorum remain.</li>
             <li>Take the median of what's left. Any source further than the spread limit from it is an outlier.</li>
             <li>Drop the outliers if enough sources still agree (the default), or refuse on any outlier if the guard is set to. Take the median of the agreeing sources.</li>
-            <li>Compare that median with the stored baseline. If it moved more than the jump limit, refuse with BaselineJump. Otherwise answer, with the timestamp of the oldest agreeing source.</li>
+            <li>Compare that median with the baseline, the last price every source agreed on. If it moved more than the jump limit, refuse with BaselineJump. With no baseline stored, every source must agree, or refuse with NoBaseline. Otherwise answer, with the timestamp of the oldest agreeing source.</li>
           </ol>
           <CodeBlock file="read-only explanation of any read" code={CHECK_CODE} />
           <p className="small muted">
@@ -201,8 +205,8 @@ export function Docs({ section }: { section: string | null }) {
                   <td className="num">{duration(c.maxAge)}</td>
                   <td>
                     A source's last update is older than this, or than the source's own limit. RedStone and Chainlink
-                    only write on a heartbeat while the price is steady, so each gets its heartbeat as its limit. A stale
-                    source is left out, not fatal by itself.
+                    only write on a heartbeat while the price is steady, so each gets a longer limit, at most 24 hours: the
+                    oldest price a Blend pool accepts. A stale source is left out, not fatal by itself.
                   </td>
                   <td className="mono small">(source: Stale)</td>
                 </tr>
@@ -215,10 +219,19 @@ export function Docs({ section }: { section: string | null }) {
                 <tr>
                   <td>Baseline jump</td>
                   <td className="num">
-                    {pct(c.maxJumpBps)} · baseline up to {duration(c.baselineMaxAge)} old
+                    {pct(c.maxJumpBps)}
                   </td>
-                  <td>The median moved more than this from the stored baseline</td>
+                  <td>
+                    The median moved more than this from the stored baseline. After {duration(c.baselineMaxAge)} an old
+                    baseline gives way, but only if every source agrees.
+                  </td>
                   <td className="mono small">BaselineJump</td>
+                </tr>
+                <tr>
+                  <td>No baseline yet</td>
+                  <td className="num">every source</td>
+                  <td>Nothing is stored to compare with, and at least one source is missing or disagrees</td>
+                  <td className="mono small">NoBaseline</td>
                 </tr>
               </tbody>
             </table>
@@ -257,9 +270,11 @@ export function Docs({ section }: { section: string | null }) {
         <section id="keeper">
           <h2>Baselines and the keeper</h2>
           <p>
-            The baseline is a price Parallax stored earlier with <code>checkpoint(asset)</code>. Anyone can call it, at most
-            once per 5 minutes per asset. While the old baseline is under {duration(c.baselineMaxAge)} old, a new one may
-            move it by at most {pct(c.maxJumpBps)}, so nobody can drag it to a pushed price in one step.
+            The baseline is the last price <strong>every</strong> source agreed on, stored by <code>checkpoint(asset)</code>.
+            Anyone can call it, at most once per 5 minutes per asset. If even one source is stale, missing or disagrees, the
+            call fails with NotUnanimous and the old baseline stays. A majority can price an asset near the baseline, but it
+            can't move the baseline, so sources pushed together can't walk it up step by step. While the old baseline is
+            under {duration(c.baselineMaxAge)} old, a new one may move it by at most {pct(c.maxJumpBps)}.
           </p>
           <p>
             The keeper in <code>services/keeper</code> calls checkpoint on schedule for every guarded asset, records refusal
@@ -282,8 +297,8 @@ export function Docs({ section }: { section: string | null }) {
               <tbody>
                 <tr>
                   <td>Guard contract and checks</td>
-                  <td><span className="status status--ok">Built · 44 tests</span></td>
-                  <td>Rust, soroban-sdk 30. Tests cover every verdict, the timelock and the attack replay.</td>
+                  <td><span className="status status--ok">Built · 51 tests</span></td>
+                  <td>Rust, soroban-sdk 30. Tests cover every verdict, the timelock and the attack on Blend's own pool code.</td>
                 </tr>
                 <tr>
                   <td>Reflector, RedStone and Chainlink reads</td>
@@ -300,6 +315,23 @@ export function Docs({ section }: { section: string | null }) {
                   <td>Uses demo feeds and demo tokens (DUSTRY, DUSDC) that have no value.</td>
                 </tr>
                 <tr>
+                  <td>Be the liar</td>
+                  <td>
+                    <span className={`status ${deployment?.arena ? "status--ok" : "status--drift"}`}>
+                      {deployment?.arena ? "Live on testnet" : "Built · deploy pending"}
+                    </span>
+                  </td>
+                  <td>
+                    Deploys a private guard, feeds and pools for each visitor. Its guard accepts a baseline every 5 seconds
+                    instead of every 5 minutes, which makes it easier to attack than the live one.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Mainnet</td>
+                  <td><span className="status status--muted">Read only</span></td>
+                  <td>Check a pool reads real mainnet pools and oracles. Parallax itself isn't deployed there.</td>
+                </tr>
+                <tr>
                   <td>TypeScript client and keeper</td>
                   <td><span className="status status--ok">Built</span></td>
                   <td>In the repo as workspace packages. Not on npm yet.</td>
@@ -312,7 +344,7 @@ export function Docs({ section }: { section: string | null }) {
                 <tr>
                   <td>Security audit</td>
                   <td><span className="status status--bad">No third-party audit</span></td>
-                  <td>Internal review with ten findings in AUDIT.md in the repo. Don't use it with real funds.</td>
+                  <td>Internal review in AUDIT.md in the repo. Don't use it with real funds.</td>
                 </tr>
               </tbody>
             </table>

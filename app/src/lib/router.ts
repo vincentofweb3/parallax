@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 
-export type Page = "home" | "feeds" | "replay" | "integrate" | "docs" | "missing";
+export type Page = "home" | "feeds" | "liar" | "replay" | "integrate" | "docs" | "missing";
 
 export interface Route {
   page: Page;
@@ -16,6 +16,7 @@ export interface Route {
 const PAGES: Record<string, Page> = {
   "": "home",
   feeds: "feeds",
+  liar: "liar",
   replay: "replay",
   integrate: "integrate",
   docs: "docs",

@@ -26,6 +26,7 @@ export function Footer() {
             <ul>
               <li><a href="#/">Overview</a></li>
               <li><a href={href("feeds")}>Live feeds</a></li>
+              <li><a href={href("liar")}>Be the liar</a></li>
               <li><a href={href("replay")}>Attack replay</a></li>
               <li><a href={href("integrate")}>Integrate</a></li>
             </ul>

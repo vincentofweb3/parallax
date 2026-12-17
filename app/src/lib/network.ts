@@ -5,7 +5,7 @@
  * run the same guard logic in the browser.
  */
 
-import { type Deployment, type NetworkOptions, MiniLendClient, ParallaxClient, TESTNET } from "@parallax-oracle/client";
+import { type Deployment, MAINNET, type NetworkOptions, MiniLendClient, ParallaxClient, TESTNET } from "@parallax-oracle/client";
 
 // Optional at build time: an empty match just means "not deployed yet".
 const files = import.meta.glob<Deployment>("../../../deployments/testnet.json", { eager: true, import: "default" });
@@ -17,6 +17,12 @@ export const network: NetworkOptions = {
   rpcUrl: import.meta.env.VITE_STELLAR_RPC_URL || TESTNET.rpcUrl,
 };
 
+/** Used only by "Check a pool", which reads public mainnet pools. */
+export const mainnet: NetworkOptions = {
+  ...MAINNET,
+  rpcUrl: import.meta.env.VITE_STELLAR_MAINNET_RPC_URL || MAINNET.rpcUrl,
+};
+
 export const keeperUrl: string | null = import.meta.env.VITE_KEEPER_URL || null;
 
 export const liveParallax = deployment ? new ParallaxClient(deployment.live.parallax, network) : null;
@@ -25,10 +31,12 @@ export const naivePool = deployment?.replay ? new MiniLendClient(deployment.repl
 export const guardedPool = deployment?.replay ? new MiniLendClient(deployment.replay.guardedPool, network) : null;
 
 const EXPLORER = "https://stellar.expert/explorer/testnet";
+const PUBLIC_EXPLORER = "https://stellar.expert/explorer/public";
 
 export const explorer = {
   tx: (hash: string) => `${EXPLORER}/tx/${hash}`,
-  contract: (id: string) => `${EXPLORER}/contract/${id}`,
+  contract: (id: string, on: "mainnet" | "testnet" = "testnet") =>
+    `${on === "mainnet" ? PUBLIC_EXPLORER : EXPLORER}/contract/${id}`,
   account: (id: string) => `${EXPLORER}/account/${id}`,
 };
 

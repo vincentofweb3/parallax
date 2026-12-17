@@ -28,7 +28,7 @@ export function pct(bps: number, digits?: number): string {
   return `${value.toFixed(d)}%`;
 }
 
-/** Seconds in round units: 600 -> "10 min", 86400 -> "24 h", 87000 -> "24 h 10 min". */
+/** Seconds in round units: 600 -> "10 min", 86400 -> "24 h", 5400 -> "1 h 30 min". */
 export function duration(seconds: number): string {
   if (seconds % 86_400 === 0 && seconds >= 172_800) return `${seconds / 86_400} days`;
   if (seconds % 3600 === 0) return `${seconds / 3600} h`;

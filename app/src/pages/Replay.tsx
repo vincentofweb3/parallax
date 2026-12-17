@@ -9,20 +9,13 @@ import { useInterval } from "../lib/hooks";
 import { REPO_URL, deployment, explorer, network, short } from "../lib/network";
 import { href } from "../lib/router";
 
-/** The replay against Blend's own pool, recorded by scripts/blend-testnet.sh. */
-interface BlendRecord {
-  wasmHashes: { pool: string };
-  parallax: string;
-  naivePool: string;
-  guardedPool: string;
-  transactions: { step: string; hash: string; ok: boolean; note: string }[];
-}
 /** Shortens hashes in a recorded note and says plainly why a step has no transaction. */
 function blendNote(t: { hash: string; note: string }): string {
-  if (!t.hash && t.note.includes("trap")) return "No price, so Blend can't value the loan (no transaction)";
+  if (!t.hash && t.note.includes("trap")) return "No price, so Blend can't value the loan (refused before sending)";
   return t.note.replace(/\b([0-9a-f]{12})[0-9a-f]{52}\b/g, "$1…");
 }
-const blend = ((deployment as unknown as { blend?: BlendRecord } | null)?.blend ?? null) as BlendRecord | null;
+/** The replay against Blend's own pool, recorded by scripts/blend-testnet.sh. */
+const blend = deployment?.blend ?? null;
 
 const POOL = 1_000_000;
 const COLLATERAL = 12_500;
@@ -88,14 +81,14 @@ const STEPS: Step[] = [
     matches: ["Parallax drops", "Guarded pool: the same borrow"],
   },
   {
-    label: "Worse case",
+    label: "Two liars",
     title: "Two feeds pushed together",
     feeds: [PUMPED, PUMPED, REAL_PRICE],
     naiveLiquidity: 0,
     naiveMessage: "Drained",
     guardMessage: "No price · borrowing paused",
     narrative:
-      "Suppose the attacker also moves feed_b to $107. Now two of three agree, so the median is $107. Parallax compares that with its $1.06 baseline, sees a jump far over 20%, and gives no price at all. Pool B pauses borrowing.",
+      "Now the attacker also moves feed_b to $107. Two of three agree, so the liars win the vote and the median is $107. But Parallax remembers $1.06, the last price all three agreed on, sees a jump far over 20%, and gives no price at all. Pool B pauses borrowing. The liars can't replace that memory either: while feed_c disagrees, no new baseline is stored, however long they wait.",
     matches: ["Two of three", "Parallax refuses", "Guarded pool pauses"],
   },
   {
@@ -491,7 +484,7 @@ export function Replay() {
             <ul className="txs txs--cols">
               {blend.transactions.map((t) => (
                 <li key={t.step}>
-                  <span className={t.hash ? "is-ok" : "is-bad"}>{t.hash ? "✓" : "✗"}</span>
+                  <span className={t.ok ? "is-ok" : "is-bad"}>{t.ok ? "✓" : "✗"}</span>
                   <span>{t.step}</span>
                   <span className="small muted">{blendNote(t)}</span>
                   <TxLink hash={t.hash} />

@@ -1209,7 +1209,12 @@
 .pool-check__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.pool-check p + .pool-check__actions {
+  margin-top: 14px;
 }
 
 .pool-check__result {
@@ -1238,19 +1243,15 @@
   background: var(--surface-2);
 }
 
-.pool-check__reserves {
-  list-style: none;
-  margin: 0;
-  padding: 8px 20px;
-  border-top: 1px solid var(--line);
+.field.pool-check__network {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }
 
-.pool-check__reserves li {
-  display: grid;
-  grid-template-columns: 90px 1fr auto;
-  gap: 12px;
-  align-items: center;
-  padding: 8px 0;
+.pool-check__network .input {
+  width: auto;
 }
 
 .pool-check__result > p {
@@ -1593,12 +1594,83 @@
     margin-left: 24px;
     background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 10px);
   }
+}
 
-  .pool-check__reserves li {
-    grid-template-columns: 1fr auto;
-  }
+/* ------------------------------------------------------------- Be the liar */
 
-  .pool-check__reserves li > :nth-child(2) {
-    display: none;
+.liar {
+  display: grid;
+  gap: 20px;
+  padding-bottom: clamp(56px, 8vw, 96px);
+}
+
+.liar .try__buttons + .note {
+  margin: 16px 0 0;
+}
+
+.liar .txs {
+  margin: 0 0 14px;
+}
+
+.liar .page-head,
+.liar .stage {
+  margin-bottom: 0;
+}
+
+.liar__start {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.liar .feeds__list li {
+  align-items: center;
+}
+
+.liar__choices {
+  display: flex;
+  gap: 4px;
+}
+
+.liar__choice {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.liar__choice:hover:not(:disabled) {
+  border-color: var(--drift);
+  color: var(--ink);
+}
+
+.liar__choice:disabled {
+  cursor: default;
+}
+
+.liar__choice:disabled:not([aria-pressed="true"]) {
+  opacity: 0.5;
+}
+
+.liar__choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.is-bad .liar__choice[aria-pressed="true"] {
+  border-color: var(--refused);
+  background: var(--refused-soft);
+  color: var(--refused);
+}
+
+/* Long status chips wrap on narrow screens instead of running off the page. */
+@media (max-width: 640px) {
+  .mode-banner .chip {
+    white-space: normal;
   }
 }
