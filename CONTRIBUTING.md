@@ -6,7 +6,7 @@ pass, and how changes are made.
 ## Set up
 
 You need Node 22.12 or later. For the contracts you also need Rust (stable,
-with the `wasm32v1-none` target from `rust-toolchain.toml`), the Stellar CLI
+with the `wasm32v1-none` target from `rust-toolchain.toml`), the Stellar CLI 30+
 and `jq`.
 
 ```bash
@@ -22,8 +22,10 @@ Run these before opening a pull request. CI runs the same ones.
 
 ```bash
 cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+stellar contract build --out-dir wasm
+cargo test -p arena -- --ignored   # needs the build above
 npm run build -w packages/parallax-js
 npm run typecheck
 npm test

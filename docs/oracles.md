@@ -28,7 +28,14 @@ Re-check them before any deploy: providers move contracts, and testnet resets.
 | RedStone | `CA526Y2NQWGWVVQ7RFFPGAZMU66PSYJ3UC2MTVAV4ZU7OM5BOPHDXUSG` | Multi-feed adapter |
 | Chainlink | `CDQBHEUGLDHMSUHG4IH33RJBUTMNCZOT4JIAQR4WZFRDZW6DR6S32ZLZ` | Data Feeds proxy |
 
-Parallax is not deployed to mainnet.
+Parallax is not deployed to mainnet. The app's *Check a pool* reads the Reflector
+and RedStone contracts above to show which independent networks price a mainnet
+pool's tokens.
+
+The YieldBlox pool offered there, `CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS`,
+is in Blend's [mainnet list](https://github.com/blend-capital/blend-utils/blob/main/mainnet.contracts.json),
+and [Blockaid's write-up](https://blockaid.io/blog/73-quarantined-how-blockaid-and-stellar-validators-contained-a-10m-price-manipulation-attack)
+names it as the pool drained on 22 February 2026 (checked 2026-12-17).
 
 ## Provider documentation
 

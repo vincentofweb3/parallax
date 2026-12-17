@@ -4,6 +4,16 @@ What was checked, when, and what came out. Times are UTC. Every testnet run
 uses a fresh throwaway key funded by Friendbot. Links open the GitHub Actions
 run or the transaction on stellar.expert, so each line can be checked again.
 
+## 2026-12-17
+
+| Time | Check | Result | Proof |
+|---|---|---|---|
+| Day | Two liars with patience, against Blend's pool code and the guard as deployed on 14 and 16 December | **Failed.** Two of three feeds held at $107, with `checkpoint` called every five minutes, drained the pool on Parallax in 130 minutes. Fixed the same day | AUDIT F-12 and F-13 |
+| Day | The same attack against the fixed guard | Held for seven days, 201 attempts, nothing lent | `cargo test -p parallax blend` |
+| Day | Contract tests, lint and format on the fixed code | 51 guard, 5 arena (one on the compiled contracts) and 1 mock test pass; clippy and fmt clean | `cargo test --workspace` |
+| Day | Pool code Blend's v2.1 factory deploys on mainnet | `a41fc53d…`, the same as `vendor/blend/pool.wasm` | Command in [`vendor/blend/README.md`](../vendor/blend/README.md) |
+| Day | Oracles behind the two V2 pools in Blend's mainnet list | One Reflector contract each. USTRY is priced by Reflector at $1.0818 and RedStone at $1.0838 | [Check a pool](https://parallax-2neb.vercel.app/#/integrate) |
+
 ## 2026-12-16
 
 | Time | Check | Result | Proof |
