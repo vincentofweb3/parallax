@@ -29,7 +29,7 @@ BLEND_DIR="$ROOT/vendor/blend"
 
 STEPS='[]'
 record() { # step, log name, ok(true/false), note
-  local hash=""; [ "$3" = true ] && hash="$(tx_hash "$LOG_DIR/$2.log")"
+  local hash; hash="$(tx_hash "$LOG_DIR/$2.log")"
   STEPS="$(jq -c --arg s "$1" --arg h "$hash" --argjson ok "$3" --arg n "$4" \
     '. + [{step:$s, hash:$h, ok:$ok, note:$n}]' <<<"$STEPS")"
   if [ "$3" = true ]; then say "$1"; else warn "$1: $4"; fi
@@ -197,11 +197,11 @@ record "Parallax drops thin_dex as an outlier and answers \$1.06" blend-guarded-
 
 R="$(attempt blend-guarded-borrow "$GUARDED" "$ATTACKER" submit --from "$EVIL" --spender "$EVIL" --to "$EVIL" \
   --requests "$(req 4 "$DUSDC" "$GRAB")")"
-if [ "$R" = 1205 ]; then
-  record "Blend pool on Parallax: the same borrow is refused" blend-guarded-borrow false "Blend error 1205, health check failed (refused in simulation, no transaction)"
-else
-  record "Blend pool on Parallax: unexpected result" blend-guarded-borrow false "Result: $R"
-fi
+[ "$R" = 1205 ] || die "Blend pool on Parallax: expected Blend error 1205, got $R"
+prepare blend-guarded-borrow "$GUARDED" "$ATTACKER" submit --from "$EVIL" --spender "$EVIL" --to "$EVIL" \
+  --requests "$(req 4 "$DUSDC" $((9000 * ONE)))"
+refused blend-guarded-borrow "$ATTACKER" "$(amount_to $((9000 * ONE)) "$GRAB")"
+record "Blend pool on Parallax: the same borrow is refused" blend-guarded-borrow false "The transaction fails: Blend error 1205, health check failed"
 
 R="$(attempt blend-honest-borrow "$GUARDED" "$ATTACKER" submit --from "$EVIL" --spender "$EVIL" --to "$EVIL" \
   --requests "$(req 4 "$DUSDC" $((9000 * ONE)))")"
@@ -211,14 +211,19 @@ else
   record "Blend pool on Parallax: honest loan failed" blend-honest-borrow false "Unexpected: $R"
 fi
 
-say "Worse case: feed_b is pushed to \$107 too"
+# Prepared now, while there is a price; sent once there is none. The loan is
+# small enough to pass the health check, so the missing price is the only
+# reason it can fail.
+prepare blend-paused-borrow "$GUARDED" "$ATTACKER" submit --from "$EVIL" --spender "$EVIL" --to "$EVIL" \
+  --requests "$(req 4 "$DUSDC" $((500 * ONE)))"
+
+say "Two liars: feed_b is pushed to \$107 too"
 set_price "$FEED_B" p8 "$DUSTRY" 107 blend-pump-b
 record "Two of three feeds now say \$107" blend-pump-b true "They agree with each other"
 invoke blend-guarded-refuse "$PX" "$DEPLOYER" lastprice --asset "$(asset_stellar "$DUSTRY")" >/dev/null
 record "Parallax refuses: a 100x jump from the \$1.06 baseline" blend-guarded-refuse true "Refused event on chain, no price"
-R="$(attempt blend-paused-borrow "$GUARDED" "$ATTACKER" submit --from "$EVIL" --spender "$EVIL" --to "$EVIL" \
-  --requests "$(req 4 "$DUSDC" $((1000 * ONE)))")"
-record "Blend pool on Parallax stops borrowing while there's no price" blend-paused-borrow false "Result: $R (no transaction)"
+refused blend-paused-borrow "$ATTACKER" .
+record "Blend pool on Parallax stops borrowing while there's no price" blend-paused-borrow false "The transaction fails: Blend can't value the loan"
 R="$(attempt blend-repay "$GUARDED" "$ATTACKER" submit --from "$EVIL" --spender "$EVIL" --to "$EVIL" \
   --requests "$(req 5 "$DUSDC" $((1000 * ONE)))")"
 if [ "$R" = ok ]; then
@@ -226,6 +231,29 @@ if [ "$R" = ok ]; then
 else
   record "Repay failed" blend-repay false "Unexpected: $R"
 fi
+
+# Two liars who stay inside the 20% jump limit do get a price: a majority may
+# price an asset near the baseline. What they can't do is move the baseline,
+# so they can't repeat the trick and climb.
+say "Two patient liars: thin_dex and feed_b settle at \$1.25"
+set_price "$DEX" p14 "$DUSTRY" 1.25 blend-patient-a
+set_price "$FEED_B" p8 "$DUSTRY" 1.25 blend-patient-b
+set_price "$FEED_C" p18 "$DUSTRY" 1.06 blend-patient-c
+record "Two patient feeds say \$1.25, the third still says \$1.06" blend-patient-b true "Inside the 20% jump limit"
+checkpoint_try() { attempt blend-rewrite "$PX" "$ATTACKER" checkpoint --asset "$(asset_stellar "$DUSTRY")"; }
+R="$(checkpoint_try)"
+for _ in $(seq 30); do
+  [ "$R" = 10 ] || break # BaselineTooRecent: one checkpoint per 5 minutes
+  sleep 12
+  R="$(checkpoint_try)"
+done
+[ "$R" = 13 ] || die "expected checkpoint to fail with NotUnanimous (13), got $R"
+# `lastprice` reads what `checkpoint` reads, and never fails.
+prepare blend-rewrite "$PX" "$ATTACKER" lastprice --asset "$(asset_stellar "$DUSTRY")"
+refused blend-rewrite "$ATTACKER" "$(call_instead lastprice checkpoint)"
+record "Parallax won't store \$1.25 as its new baseline" blend-rewrite false "The transaction fails: NotUnanimous, error 13"
+[ "$(view "$PX" baseline --asset "$(asset_stellar "$DUSTRY")" | jq -r .price)" = 10600000 ] \
+  || die "the baseline moved"
 
 say "Restoring real prices"
 set_all 1.06 1.06 1.06 restore
