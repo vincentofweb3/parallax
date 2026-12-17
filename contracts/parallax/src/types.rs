@@ -52,7 +52,8 @@ pub struct Source {
     /// Longest this source may go without an update, in seconds, or 0 to use
     /// the guard's `max_age`. Push oracles that update on a deviation
     /// threshold (RedStone, Chainlink) only write on a heartbeat while the
-    /// price is steady, so their limit is their heartbeat plus a margin.
+    /// price is steady, so their limit follows that heartbeat. At most 24
+    /// hours, the oldest price a Blend pool accepts.
     pub max_age: u64,
 }
 
@@ -71,7 +72,8 @@ pub enum OutlierPolicy {
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Config {
-    /// A reading older than this many seconds is stale and ignored.
+    /// A reading older than this many seconds is stale and ignored. At most
+    /// 24 hours.
     pub max_age: u64,
     /// The largest distance from the median, in basis points, that still
     /// counts as agreeing. 200 = 2%.
@@ -82,7 +84,8 @@ pub struct Config {
     /// The largest move from the stored baseline, in basis points, before
     /// Parallax refuses. 0 turns the baseline check off.
     pub max_jump_bps: u32,
-    /// A baseline older than this many seconds is not used.
+    /// A baseline older than this many seconds is not used, as long as every
+    /// source agrees. While any source dissents, the baseline still binds.
     pub baseline_max_age: u64,
 }
 
@@ -131,6 +134,8 @@ pub enum Verdict {
     Disagreement = 3,
     /// The agreed price moved too far from the stored baseline.
     BaselineJump = 4,
+    /// Not every source agrees, and no baseline is stored to settle it.
+    NoBaseline = 5,
 }
 
 /// Full explanation of a guarded read, returned by `check`.

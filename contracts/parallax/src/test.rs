@@ -261,6 +261,14 @@ impl<'a> Fixture<'a> {
         asset
     }
 
+    /// Guard `ticker` and store `micros` as its baseline, all sources agreeing.
+    fn add_with_baseline(&self, ticker: &str, tag: u8, micros: i128) -> Asset {
+        let asset = self.add(ticker, tag);
+        self.set_prices(ticker, tag, [micros; 3], [5, 5, 5]);
+        self.px.checkpoint(&asset);
+        asset
+    }
+
     fn emitted<E: Event>(&self, event: E) -> bool {
         let xdr = event.to_xdr(&self.env, &self.px.address);
         self.env
@@ -308,8 +316,10 @@ fn median_of_three_with_mixed_decimals() {
 #[test]
 fn even_count_uses_midpoint() {
     let f = Fixture::new();
-    let xlm = f.add("XLM", 1);
-    // Chainlink missing (never set): two sources remain.
+    let xlm = f.add_with_baseline("XLM", 1, 100_000);
+    // Chainlink's answer is stale: two sources remain.
+    f.chainlink
+        .set(&f.data_id(1), &(100_000 * 1_000_000_000_000), &(T0 - 3_600));
     f.reflector.set_price(
         &MockAsset::Other(Symbol::new(&f.env, "XLM")),
         &(100_000 * 100_000_000),
@@ -326,7 +336,7 @@ fn even_count_uses_midpoint() {
 #[test]
 fn ignores_a_stale_source_when_quorum_remains() {
     let f = Fixture::new();
-    let xlm = f.add("XLM", 1);
+    let xlm = f.add_with_baseline("XLM", 1, 120_000);
     // Reflector last updated 20 minutes ago; max_age is 10 minutes.
     f.set_prices("XLM", 1, [90_000, 120_000, 121_000], [1_200, 5, 5]);
     let r = f.px.check(&xlm);
@@ -347,7 +357,7 @@ fn each_source_can_have_its_own_staleness_limit() {
     redstone.max_age = 6 * 3_600 + 600;
     sources.set(1, redstone);
     let mut chainlink = sources.get(2).unwrap();
-    chainlink.max_age = 24 * 3_600 + 600;
+    chainlink.max_age = 24 * 3_600;
     sources.set(2, chainlink);
     f.px.add_asset(&asset, &sources);
 
@@ -390,7 +400,7 @@ fn refuses_without_quorum() {
 #[test]
 fn drops_one_poisoned_source() {
     let f = Fixture::new();
-    let xlm = f.add("XLM", 1);
+    let xlm = f.add_with_baseline("XLM", 1, 120_000);
     f.set_prices("XLM", 1, [12_000_000, 120_000, 120_400], [5, 5, 5]);
     let p = f.px.lastprice(&xlm).unwrap();
     assert_eq!(p.price, px(120_200));
@@ -436,7 +446,7 @@ fn refuses_when_no_two_agree() {
 #[test]
 fn zero_and_negative_prices_are_invalid() {
     let f = Fixture::new();
-    let xlm = f.add("XLM", 1);
+    let xlm = f.add_with_baseline("XLM", 1, 120_000);
     f.set_prices("XLM", 1, [0, 120_000, 120_000], [5, 5, 5]);
     let r = f.px.check(&xlm);
     assert_eq!(r.readings.get(0).unwrap().status, ReadStatus::Invalid);
@@ -452,7 +462,7 @@ fn zero_and_negative_prices_are_invalid() {
 #[test]
 fn future_timestamps_are_invalid() {
     let f = Fixture::new();
-    let xlm = f.add("XLM", 1);
+    let xlm = f.add_with_baseline("XLM", 1, 120_000);
     f.set_prices("XLM", 1, [120_000, 120_000, 120_000], [5, 5, 5]);
     f.reflector.set_price(
         &MockAsset::Other(Symbol::new(&f.env, "XLM")),
@@ -474,7 +484,7 @@ fn future_timestamps_are_invalid() {
 #[test]
 fn a_failing_source_never_breaks_the_read() {
     let f = Fixture::new();
-    let xlm = f.add("XLM", 1);
+    let xlm = f.add_with_baseline("XLM", 1, 120_000);
     f.set_prices("XLM", 1, [120_000, 120_000, 121_000], [5, 5, 5]);
     f.reflector.set_offline(&true);
     let r = f.px.check(&xlm);
@@ -509,7 +519,7 @@ fn unknown_asset_gives_no_price() {
 #[test]
 fn huge_prices_do_not_overflow() {
     let f = Fixture::new();
-    let xlm = f.add("XLM", 1);
+    let xlm = f.add_with_baseline("XLM", 1, 120_000);
     // An 18-decimal answer near i128::MAX cannot be rescaled safely; the
     // proxy mock divides first, so push the RedStone feed to U256 instead.
     f.set_prices("XLM", 1, [120_000, 120_000, 120_000], [5, 5, 5]);
@@ -603,6 +613,64 @@ fn checkpoint_walks_the_baseline_slowly() {
     assert_eq!(f.px.checkpoint(&xlm).price, px(144_000));
     // Now within 20% of the baseline: answered again.
     assert_eq!(f.px.lastprice(&xlm).unwrap().price, px(150_000));
+}
+
+#[test]
+fn a_majority_cannot_move_the_baseline() {
+    let f = Fixture::new();
+    let xlm = f.add_with_baseline("XLM", 1, 100_000);
+    f.advance(300);
+    // Two of three sources agree on +10%: close enough to the baseline to
+    // price the asset, but not enough votes to change what is remembered.
+    f.set_prices("XLM", 1, [110_000, 110_000, 100_000], [5, 5, 5]);
+    assert_eq!(f.px.lastprice(&xlm).unwrap().price, px(110_000));
+    assert_eq!(
+        f.px.try_checkpoint(&xlm).unwrap_err().unwrap(),
+        Error::NotUnanimous.into()
+    );
+    // A source that is missing counts as not agreeing.
+    f.set_prices("XLM", 1, [110_000, 110_000, 110_000], [5, 5, 1_200]);
+    assert_eq!(
+        f.px.try_checkpoint(&xlm).unwrap_err().unwrap(),
+        Error::NotUnanimous.into()
+    );
+    assert_eq!(f.px.baseline(&xlm).unwrap().price, px(100_000));
+    // Once every source agrees, it moves.
+    f.set_prices("XLM", 1, [110_000, 110_000, 110_000], [5, 5, 5]);
+    assert_eq!(f.px.checkpoint(&xlm).price, px(110_000));
+}
+
+#[test]
+fn a_disputed_baseline_never_expires() {
+    let f = Fixture::new();
+    let xlm = f.add_with_baseline("XLM", 1, 100_000);
+    // A month later the baseline is long past `baseline_max_age`, but one
+    // source still dissents, so the last agreed price still binds.
+    f.advance(30 * 86_400);
+    f.set_prices("XLM", 1, [10_000_000, 10_000_000, 100_000], [5, 5, 5]);
+    assert_eq!(f.px.lastprice(&xlm), None);
+    let r = f.px.check(&xlm);
+    assert_eq!(r.verdict, Verdict::BaselineJump);
+    assert_eq!(r.baseline, px(100_000));
+    // The honest price, with the liar outvoted, is still answered.
+    f.set_prices("XLM", 1, [10_000_000, 101_000, 100_000], [5, 5, 5]);
+    assert_eq!(f.px.lastprice(&xlm).unwrap().price, px(100_500));
+}
+
+#[test]
+fn without_a_baseline_every_source_must_agree() {
+    let f = Fixture::new();
+    let xlm = f.add("XLM", 1);
+    f.set_prices("XLM", 1, [10_000_000, 10_000_000, 100_000], [5, 5, 5]);
+    assert_eq!(f.px.lastprice(&xlm), None);
+    assert!(f.emitted(Refused {
+        asset: xlm.clone(),
+        verdict: Verdict::NoBaseline,
+        fresh: 3
+    }));
+    assert_eq!(f.px.check(&xlm).verdict, Verdict::NoBaseline);
+    f.set_prices("XLM", 1, [100_000, 100_500, 100_000], [5, 5, 5]);
+    assert_eq!(f.px.lastprice(&xlm).unwrap().price, px(100_000));
 }
 
 #[test]
@@ -759,10 +827,10 @@ fn add_asset_validates_sources() {
         Error::InvalidSources.into()
     );
 
-    // Staleness limit longer than a week.
+    // Staleness limit longer than the 24 hours Blend accepts.
     let mut slow = f.sources("XLM", 1);
     let mut s0 = slow.get(1).unwrap();
-    s0.max_age = 8 * 24 * 3_600;
+    s0.max_age = 24 * 3_600 + 1;
     slow.set(1, s0);
     assert_eq!(
         err(f.px.try_add_asset(&xlm, &slow)),
@@ -891,6 +959,9 @@ fn proposals_are_validated() {
     assert_eq!(e(Change::Config(cfg)), Error::InvalidConfig.into());
     let mut cfg = config();
     cfg.max_spread_bps = 0;
+    assert_eq!(e(Change::Config(cfg)), Error::InvalidConfig.into());
+    let mut cfg = config();
+    cfg.max_age = 24 * 3_600 + 1; // Older than a Blend pool accepts.
     assert_eq!(e(Change::Config(cfg)), Error::InvalidConfig.into());
     let _ = xlm;
 }
@@ -1139,11 +1210,15 @@ fn replay_two_feeds_poisoned_pool_pauses() {
         10_000_000 * ONE
     );
 
-    // A checkpoint cannot be used to drag the baseline up in one step.
+    // A checkpoint cannot be used to drag the baseline up, not even a step.
     f.advance(300);
     price_both(&f, &p, [USTRY_PUMPED, USTRY_PUMPED, USTRY_REAL]);
-    let walked = f.px.checkpoint(&Asset::Stellar(p.ustry.clone()));
-    assert_eq!(walked.price, px(USTRY_REAL) * 12 / 10);
+    let asset = Asset::Stellar(p.ustry.clone());
+    assert_eq!(
+        f.px.try_checkpoint(&asset).unwrap_err().unwrap(),
+        Error::NotUnanimous.into()
+    );
+    assert_eq!(f.px.baseline(&asset).unwrap().price, px(USTRY_REAL));
 }
 
 #[test]

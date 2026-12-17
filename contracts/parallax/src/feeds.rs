@@ -76,8 +76,10 @@ pub const MAX_SOURCE_DECIMALS: u32 = 18;
 /// RedStone publishes prices with 8 decimals.
 pub const REDSTONE_DECIMALS: u32 = 8;
 
-/// Largest per-source staleness limit: one week.
-pub const MAX_SOURCE_AGE: u64 = 7 * 24 * 60 * 60;
+/// Largest staleness limit, for a source or for the guard: 24 hours. Blend
+/// pools reject any price older than that, and Parallax reports the oldest
+/// reading it used, so a longer limit would give prices no pool accepts.
+pub const MAX_SOURCE_AGE: u64 = 24 * 60 * 60;
 
 /// A raw reading: price at the source's own decimals, time in seconds.
 pub struct Raw {
