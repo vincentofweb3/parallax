@@ -222,11 +222,14 @@ simulations match the contract.
 ## 6. What runs on testnet
 
 The current deployment is in [`deployments/testnet.json`](deployments/testnet.json)
-and the README's "Deployed on testnet" table. On 14 December 2026 the deploy
+and the README's "Deployed on testnet" table. On 17 December 2026 the deploy
 stored a baseline for BTC, ETH, XLM and native XLM by its token contract from
-agreeing oracles, and a keeper pass accepted all four. The replay recorded the
-single-feed pool being drained, the guarded borrow being refused, and the
-baseline refusal pausing the guarded pool.
+agreeing oracles. Both replays recorded the single-feed pool being drained, the
+guarded borrow failing on the ledger, and the baseline refusal pausing the
+guarded pool. The Blend replay also recorded two patient feeds failing to store
+$1.25 as the new baseline. The arena was deployed in the same run. The guard from
+14 December still exists with the old rules, because Parallax has no upgrade
+function; nothing points at it any more.
 
 | Part | State |
 |---|---|

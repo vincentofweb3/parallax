@@ -4,7 +4,7 @@
 [![Deploy to testnet](https://github.com/vincentofweb3/parallax/actions/workflows/deploy-testnet.yml/badge.svg)](https://github.com/vincentofweb3/parallax/actions/workflows/deploy-testnet.yml)
 [![Keeper](https://github.com/vincentofweb3/parallax/actions/workflows/keeper.yml/badge.svg)](https://github.com/vincentofweb3/parallax/actions/workflows/keeper.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0f8b7a.svg)](LICENSE)
-[![Network: Stellar testnet](https://img.shields.io/badge/network-testnet-0f8b7a.svg)](https://stellar.expert/explorer/testnet/contract/CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q)
+[![Network: Stellar testnet](https://img.shields.io/badge/network-testnet-0f8b7a.svg)](https://stellar.expert/explorer/testnet/contract/CAWSKRNJEYAIORRKCX6FGCOFMLRUGWFVE54O2T7WR7JVC2HV5E3FWKOK)
 
 **Live app: [parallax-2neb.vercel.app](https://parallax-2neb.vercel.app/)** · reads the real
 contracts on Stellar testnet from your browser, no wallet needed.
@@ -27,6 +27,8 @@ and no wallet.
 > with real funds.
 
 Built for **Stellar Hacks: Full Orbit**.
+
+![Be the liar: two feeds say $107. The pool on one feed is empty, and the pool on Parallax still has everything](docs/screenshots/liar.png)
 
 ## Who it's for
 
@@ -52,12 +54,13 @@ The dated list of checks is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 
 | Claim | Proof |
 |---|---|
-| The guard is live on testnet and reads Reflector, RedStone and Chainlink | Contract [`CBDGGM…AK3Q`](https://stellar.expert/explorer/testnet/contract/CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q), and the [live feeds page](https://parallax-2neb.vercel.app/#/feeds) reading it now |
-| A Blend pool on one feed is drained by the February attack | Blend's own pool wasm (`a41fc53d…`, the hash Blend deployed on testnet): [950,000 DUSDC borrowed against $13,250 of collateral](https://stellar.expert/explorer/testnet/tx/7d1f9ccf175316038d51ad7c2c26656006fd8fe03afb7dda9d2110ea5bd38f5b) |
-| The same Blend pool on Parallax refuses that borrow | [Parallax drops the pushed feed and answers $1.06](https://stellar.expert/explorer/testnet/tx/29993483d4b02a4f0fd91d0060a14d420262b23e32899e32a5b267ec89eaac65); the borrow fails with Blend's health-check error 1205; [an honest 9,000 DUSDC loan still works](https://stellar.expert/explorer/testnet/tx/331387f902402291a7a11f22147ef1ee17fa23acbaa1ded794ce0ac0b812bf08) |
-| Two pushed feeds are still refused | [Refused: a 100x jump from the baseline](https://stellar.expert/explorer/testnet/tx/ad2229d0e29d7e92834c8d89c1175ee9ca7a502d79a712993be5fc5ec59e2ee3); borrowing stops and [repaying still works](https://stellar.expert/explorer/testnet/tx/212a02e19af5ccee448ed77be72ff562ad1ebbb84e16f997c92ee2d5300f8386) |
+| The guard is live on testnet and reads Reflector, RedStone and Chainlink | Contract [`CAWSKR…WKOK`](https://stellar.expert/explorer/testnet/contract/CAWSKRNJEYAIORRKCX6FGCOFMLRUGWFVE54O2T7WR7JVC2HV5E3FWKOK), and the [live feeds page](https://parallax-2neb.vercel.app/#/feeds) reading it now |
+| A Blend pool on one feed is drained by the February attack | Blend's own pool wasm (`a41fc53d…`, the hash Blend deployed on testnet): [950,000 DUSDC borrowed against $13,250 of collateral](https://stellar.expert/explorer/testnet/tx/ee4f93a0358c3d9387f2c1a04c4b66884ad212536e506bc0354a256fd0460a31) |
+| The same Blend pool on Parallax refuses that borrow | [Parallax drops the pushed feed and answers $1.06](https://stellar.expert/explorer/testnet/tx/7d56c265a29796f8f20f9722c3ec6b8392d1cb645a63ece1fb4234529fb680ef); [the borrow fails on the ledger](https://stellar.expert/explorer/testnet/tx/55e988b41c17d7f99620b0d3e0b2ac29640e03cb79007abe234cb26a4529c1c7) with Blend's health-check error 1205; [an honest 9,000 DUSDC loan still works](https://stellar.expert/explorer/testnet/tx/fb8b5537206fe0beca95c47ad69dec55c384fef95a3f363cb3ae306804e62b77) |
+| Two pushed feeds are still refused | [Refused: a 100x jump from the baseline](https://stellar.expert/explorer/testnet/tx/488d4ec2c9320446148b77b5da3c10262bec2bff29ce7b7038c7459e38e0f166); [the next borrow fails](https://stellar.expert/explorer/testnet/tx/952e90ba3352f88f0944c8976101ab45a2c274ac2d44e367dea6b848c9a049d7); [repaying still works](https://stellar.expert/explorer/testnet/tx/bdf1c45f72f59289c80a8dee85aab60270e1fc5c20bf34942dd1291879110e82) |
 | The pool code tested is the code Blend deploys today | Blend's v2.1 pool factory on mainnet, [`CACUXR…63AL`](https://stellar.expert/explorer/public/contract/CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL), creates pools from wasm `a41fc53d…`, the same bytes as [`vendor/blend/pool.wasm`](vendor/blend) |
-| Two liars can't win by waiting | `blend_pool_on_parallax_outlasts_two_liars_for_a_week` in [`blend.rs`](contracts/parallax/src/test/blend.rs): two feeds held at $107 for seven days, through 201 tries at a new baseline and a loan, get nothing from Blend's pool |
+| Two liars can't win by waiting | On testnet: two feeds agree on $1.25 and [Parallax won't remember it](https://stellar.expert/explorer/testnet/tx/7dd7dd55bb37e9fc4860c1307b28516f96f2913e83e325764662a9404b54072a) (error 13, `NotUnanimous`). In a test, two feeds held at $107 for seven days, through 201 tries at a new baseline and a loan, get nothing from Blend's pool: `blend_pool_on_parallax_outlasts_two_liars_for_a_week` in [`blend.rs`](contracts/parallax/src/test/blend.rs) |
+| You can attack it yourself | [Be the liar](https://parallax-2neb.vercel.app/#/liar) plays against contract [`CCCAZC…6G4J`](https://stellar.expert/explorer/testnet/contract/CCCAZCTIJ4U4VZEXVUFAJF63R7XFTHX6VDRUFTAXKSSWCX2OBEFI6G4J) with real testnet transactions and no wallet |
 | It builds and its tests pass | [CI](https://github.com/vincentofweb3/parallax/actions/workflows/ci.yml): fmt, clippy, 51 guard tests, 5 arena tests, 1 mock test, 25 client tests, 4 keeper tests, typecheck and build |
 | The deploys are reproducible | [Deploy to testnet](https://github.com/vincentofweb3/parallax/actions/workflows/deploy-testnet.yml) and [Blend replay on testnet](https://github.com/vincentofweb3/parallax/actions/workflows/blend-testnet.yml) run from a fresh throwaway key; every address is in [`deployments/testnet.json`](deployments/testnet.json) |
 
@@ -87,7 +90,7 @@ price they all agreed on, so the pool pauses instead of being drained.
 | 1 | [Overview](https://parallax-2neb.vercel.app/#/) | The eight-second loop shows the attack side by side: the pool on one feed empties, the pool on Parallax keeps every token. |
 | 2 | [Be the liar](https://parallax-2neb.vercel.app/#/liar) | Attack it yourself. The page makes a throwaway testnet key and deploys a guard, three feeds and two pools just for you. Make one feed lie, then two, then try to make Parallax remember the lie. Every move is a transaction you can open. |
 | 3 | [Live feeds](https://parallax-2neb.vercel.app/#/feeds) | Real prices from Reflector, RedStone and Chainlink right now, each source's age and distance from the median, and the four checks the contract ran. Press **Push RedStone 6% off** or **Let Chainlink go stale** to watch the guard react (a simulation in the page; it never touches the contract). |
-| 4 | [Attack replay](https://parallax-2neb.vercel.app/#/replay) | The February attack, rebuilt on testnet in eleven steps. Every step links to its real transaction, so you can check each claim on stellar.expert. Watch step 7 (the pushed feed is dropped) and step 10 (two pushed feeds are still refused). Below the steps, the same attack runs on Blend's own pool contracts. |
+| 4 | [Attack replay](https://parallax-2neb.vercel.app/#/replay) | The February attack, rebuilt on testnet in eleven steps. Every step links to its real transaction, so you can check each claim on stellar.expert. Watch step 7 (the pushed feed is dropped) and step 10 (two pushed feeds are still refused). Below the steps, the same attack runs on Blend's own pool contracts, followed by two patient liars who can't change what Parallax remembers. |
 | 5 | [Integrate](https://parallax-2neb.vercel.app/#/integrate) | How a new pool uses it: one oracle address at creation, no code changes. Press **YieldBlox pool** under *Check a pool* to read that pool on mainnet, see the one oracle it trusts, and see which of its tokens two networks price today. |
 | 6 | [Docs](https://parallax-2neb.vercel.app/#/docs) | The exact rules, thresholds and events, plus an honest list of what's built and what's demo. |
 
@@ -343,43 +346,44 @@ Actions run summary lists the same contracts and links each replay transaction
 on stellar.expert. The docs page in the app shows them too.
 
 <!-- deployment:start -->
-Deployed 2026-12-14 from a throwaway key by the **Deploy to testnet** workflow.
+Deployed 2026-12-17 from a throwaway key by the **Deploy to testnet** workflow.
 
 | Contract | Address |
 |---|---|
-| Parallax, live feeds (BTC, ETH, XLM, and XLM by token) | [`CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q`](https://stellar.expert/explorer/testnet/contract/CBDGGM2QKS7WFJUJ3LMNKMOHNVEKGT7XTFNIST4YWULI3OLHZNDWAK3Q) |
-| Parallax, attack replay | [`CBOJEHAZ5WW7HNG3KRC6KJNXXZPF6OV3L6G5U52XEYPEN2LVDLEA3RP5`](https://stellar.expert/explorer/testnet/contract/CBOJEHAZ5WW7HNG3KRC6KJNXXZPF6OV3L6G5U52XEYPEN2LVDLEA3RP5) |
-| Pool A, one feed (`mini-lend`) | [`CAHUDHA2E2X25XTAMNTMDPA7LSVBRUDD5XBHG3GXC37HZPB34YH7O6QJ`](https://stellar.expert/explorer/testnet/contract/CAHUDHA2E2X25XTAMNTMDPA7LSVBRUDD5XBHG3GXC37HZPB34YH7O6QJ) |
-| Pool B, on Parallax (`mini-lend`) | [`CB4RDBRRLMT4ENTDJGPUJI7SGGQUOZX3PPECPLYXJ3AZNB2DIPHLLFD3`](https://stellar.expert/explorer/testnet/contract/CB4RDBRRLMT4ENTDJGPUJI7SGGQUOZX3PPECPLYXJ3AZNB2DIPHLLFD3) |
-| Demo feed `thin_dex` (`mock-oracle`) | [`CDTBMXID5A3BGQMOGKOQSRBESG3UILFQ46I5GEZN6SUTFNF5RTCPLHC6`](https://stellar.expert/explorer/testnet/contract/CDTBMXID5A3BGQMOGKOQSRBESG3UILFQ46I5GEZN6SUTFNF5RTCPLHC6) |
-| Demo feed `feed_b` (`mock-oracle`) | [`CDBQDB7IUGJQKV2LIC5RD3KM4MMBFVDNGJIAWHZYC4CMPKN5ZYK6J4VN`](https://stellar.expert/explorer/testnet/contract/CDBQDB7IUGJQKV2LIC5RD3KM4MMBFVDNGJIAWHZYC4CMPKN5ZYK6J4VN) |
-| Demo feed `feed_c` (`mock-oracle`) | [`CAWM5RE6OMUBBZRK2GWMFV4VLLGPNUKLJ46GCQ4ST3W4JR5KPUIBL4NU`](https://stellar.expert/explorer/testnet/contract/CAWM5RE6OMUBBZRK2GWMFV4VLLGPNUKLJ46GCQ4ST3W4JR5KPUIBL4NU) |
-| Demo token DUSTRY | [`CALO5MMJD4KSMSXULBQ3TVKFWETGHLFB2QBJ3RRKKSHB7GRPMKQRE4PJ`](https://stellar.expert/explorer/testnet/contract/CALO5MMJD4KSMSXULBQ3TVKFWETGHLFB2QBJ3RRKKSHB7GRPMKQRE4PJ) |
-| Demo token DUSDC | [`CC3NZX3WFDL4JUQ5W6I4FTHQGKXA5MQH3V6QWET74U5Z7OXPC2QYUK3H`](https://stellar.expert/explorer/testnet/contract/CC3NZX3WFDL4JUQ5W6I4FTHQGKXA5MQH3V6QWET74U5Z7OXPC2QYUK3H) |
+| Parallax, live feeds (BTC, ETH, XLM, and XLM by token) | [`CAWSKRNJEYAIORRKCX6FGCOFMLRUGWFVE54O2T7WR7JVC2HV5E3FWKOK`](https://stellar.expert/explorer/testnet/contract/CAWSKRNJEYAIORRKCX6FGCOFMLRUGWFVE54O2T7WR7JVC2HV5E3FWKOK) |
+| Arena, behind *Be the liar* | [`CCCAZCTIJ4U4VZEXVUFAJF63R7XFTHX6VDRUFTAXKSSWCX2OBEFI6G4J`](https://stellar.expert/explorer/testnet/contract/CCCAZCTIJ4U4VZEXVUFAJF63R7XFTHX6VDRUFTAXKSSWCX2OBEFI6G4J) |
+| Parallax, attack replay | [`CDSDTV6ESSKWYME6RYHYHML2VPVQCGO6F2UK3DS7FQCI4NWAXSS7QRNP`](https://stellar.expert/explorer/testnet/contract/CDSDTV6ESSKWYME6RYHYHML2VPVQCGO6F2UK3DS7FQCI4NWAXSS7QRNP) |
+| Pool A, one feed (`mini-lend`) | [`CC3UAGF52HG3T75LEQAQDHWXZGQGLWEWWDGGRUGE4SPAZLGC6ZSZHAXE`](https://stellar.expert/explorer/testnet/contract/CC3UAGF52HG3T75LEQAQDHWXZGQGLWEWWDGGRUGE4SPAZLGC6ZSZHAXE) |
+| Pool B, on Parallax (`mini-lend`) | [`CAIISVCYSJRJHM4F7HB4QIMAVVAJRRU4DFWESLHN3QVAGLNZJ7QCGZ2B`](https://stellar.expert/explorer/testnet/contract/CAIISVCYSJRJHM4F7HB4QIMAVVAJRRU4DFWESLHN3QVAGLNZJ7QCGZ2B) |
+| Demo feed `thin_dex` (`mock-oracle`) | [`CA3Y53Y367LSWXL4FOIEOEX55EA7HF26XRHUU2VSIXDNFJBIYKAEKAKV`](https://stellar.expert/explorer/testnet/contract/CA3Y53Y367LSWXL4FOIEOEX55EA7HF26XRHUU2VSIXDNFJBIYKAEKAKV) |
+| Demo feed `feed_b` (`mock-oracle`) | [`CCVGZWGUBNTE27UWFVWRQCEQEGMKBPGKQSVXUIRPZ5DFNGWTIWLZOIF4`](https://stellar.expert/explorer/testnet/contract/CCVGZWGUBNTE27UWFVWRQCEQEGMKBPGKQSVXUIRPZ5DFNGWTIWLZOIF4) |
+| Demo feed `feed_c` (`mock-oracle`) | [`CAY7OUN25G2JW55WSTG6WWOXP2XTZWOJAK47GTLK45A5Y4FAE65MXHCK`](https://stellar.expert/explorer/testnet/contract/CAY7OUN25G2JW55WSTG6WWOXP2XTZWOJAK47GTLK45A5Y4FAE65MXHCK) |
+| Demo token DUSTRY | [`CCFC7CE75E7G2K7JQU3GTVV2OEJJQUOP2UY6MBL6FIM5FZRMTZIMFGXY`](https://stellar.expert/explorer/testnet/contract/CCFC7CE75E7G2K7JQU3GTVV2OEJJQUOP2UY6MBL6FIM5FZRMTZIMFGXY) |
+| Demo token DUSDC | [`CCYTY2GDKHGNVLJKBZMIBBP3W62JRFRSTVO4M6OMSTMDMFUCK666WJDT`](https://stellar.expert/explorer/testnet/contract/CCYTY2GDKHGNVLJKBZMIBBP3W62JRFRSTVO4M6OMSTMDMFUCK666WJDT) |
 
-Wasm hashes: `parallax` `fdb62cfbbde9…`, `mock_oracle` `0f79f22e4a1a…`, `mini_lend` `9c186861ce99…`.
+Wasm hashes: `parallax` `e07a29183bb6…`, `mock_oracle` `0f79f22e4a1a…`, `mini_lend` `9c186861ce99…`, `arena` `1c621c34f756…`.
 
 ### Attack replay transactions
 
 | Step | Result |
 |---|---|
-| All three feeds report DUSTRY at $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/860f529aa517cce859c1421acbe26a9a6eebe7463ac34af2b50a1bb5f7f472f0) |
-| Parallax stores a $1.06 baseline for DUSTRY | [tx](https://stellar.expert/explorer/testnet/tx/40ede08be5bb7a5eb89a9d68d5978e341bec4a146e47de989f7c29cf5de18998) |
-| Lenders put 1,000,000 DUSDC in each pool | [tx](https://stellar.expert/explorer/testnet/tx/4e251f402cda1c7e5d3a19ed56db6c17cfaddf1c3576ae99ee49e396692c96ba) |
-| The attacker locks 12,500 DUSTRY (about $13,250) in each pool | [tx](https://stellar.expert/explorer/testnet/tx/1f1f2fe8b969554311aa3541b14db0c3bc9e0d0102679ae14d038b98147cf2cf) |
-| thin_dex reports DUSTRY at $107 | [tx](https://stellar.expert/explorer/testnet/tx/2aa3f3f46d9fddc34a78fed1222d81ed8eb3238b3a685cf837835caa597b4d9c) |
-| Naive pool: attacker borrows all 1,000,000 DUSDC | [tx](https://stellar.expert/explorer/testnet/tx/777981ab1e129919c26398f84d3f11e171ba2ab7d29200a3b64bf3bc15bded6e) |
-| Parallax drops thin_dex as an outlier and answers $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/e77c62d87e3225017206b23f64454880315aa0131d2498221e5134945e1f62bd) |
-| Guarded pool: the same borrow is refused | InsufficientCollateral (refused in simulation, no transaction) |
-| Two of three feeds now say $107 | [tx](https://stellar.expert/explorer/testnet/tx/a2423642ba974e33bd2912067b65034f00e7ee4ddd5a34747f5c7887888c7b06) |
-| Parallax refuses: a 100x jump from the $1.06 baseline | [tx](https://stellar.expert/explorer/testnet/tx/fe6eb9c10b73675073cd5eaac53c95483dfc21c03307e96a4cea820f377f67d8) |
-| Guarded pool pauses borrowing | Error 1: OraclePriceUnavailable (no transaction) |
+| All three feeds report DUSTRY at $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/e84e0452a239cbd6580ce4088a53d4e3b8bc3502109ed5418b7aa2f5b4915210) |
+| Parallax stores a $1.06 baseline for DUSTRY | [tx](https://stellar.expert/explorer/testnet/tx/ce559e977f0fd22f092ad229fe1f4bf5441f08708f2685655b1eb2827a0c684d) |
+| Lenders put 1,000,000 DUSDC in each pool | [tx](https://stellar.expert/explorer/testnet/tx/8ea613678221c962dc6fd0101ab2fd99ef31af6e615ef5b6eb73b9a96ffc9b6e) |
+| The attacker locks 12,500 DUSTRY (about $13,250) in each pool | [tx](https://stellar.expert/explorer/testnet/tx/f1b9e5415061d4f2fd829f2907a6493bc3d18850abe10bf599a050eb69ec3d14) |
+| thin_dex reports DUSTRY at $107 | [tx](https://stellar.expert/explorer/testnet/tx/72c5ec8a15503980ea965258375317b1ee738c2f09e4a8d162a6c2963d54a0f0) |
+| Naive pool: attacker borrows all 1,000,000 DUSDC | [tx](https://stellar.expert/explorer/testnet/tx/90134e36b08e004319367eb6d3b7e2fbde8615b341d6371692951d1608282056) |
+| Parallax drops thin_dex as an outlier and answers $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/74a1457d2754a120021ee24c1b107d7005e5c3cfe322db733a154d6e428cfa10) |
+| Guarded pool: the same borrow is refused | The transaction fails: InsufficientCollateral [tx](https://stellar.expert/explorer/testnet/tx/33338392235478289f891c717783d250492eaf1d204fa13e4355166e7399f23f) |
+| Two of three feeds now say $107 | [tx](https://stellar.expert/explorer/testnet/tx/572b3c2730b504f2a115472abbff1f0412bf9938235d318ed164f73f5587550b) |
+| Parallax refuses: a 100x jump from the $1.06 baseline | [tx](https://stellar.expert/explorer/testnet/tx/285cb7b2540f008073f23d09f8d69d27ba955d1dc00a73bbe5ed5c30a0f78cc5) |
+| Guarded pool pauses borrowing | The transaction fails: OraclePriceUnavailable [tx](https://stellar.expert/explorer/testnet/tx/bc368c11e51f57974be687345220251883aec12425129bf0bfd4a844ffb46385) |
 <!-- deployment:end -->
 
 ### Blend replay on testnet
 
-Recorded 2026-12-16 by the **Blend replay on testnet** workflow, from a fresh
-throwaway key. Both pools are built from Blend's published pool contracts
+Recorded 2026-12-17 by the **Deploy to testnet** workflow, from a fresh
+throwaway key. A refused step links to its failed transaction. Both pools are built from Blend's published pool contracts
 ([`vendor/blend`](vendor/blend), hashes checked against Blend's own testnet
 deployment) with demo tokens DUSTRY, DUSDC and DBLND that have no value.
 
@@ -387,30 +391,32 @@ deployment) with demo tokens DUSTRY, DUSDC and DBLND that have no value.
 
 | Contract | Address |
 |---|---|
-| Blend pool on `thin_dex` alone | [`CAP32SX5VLGW4M2E476UIZLBETCEA4AYDZVNZIPC37MH3GQHG7ESXP6L`](https://stellar.expert/explorer/testnet/contract/CAP32SX5VLGW4M2E476UIZLBETCEA4AYDZVNZIPC37MH3GQHG7ESXP6L) |
-| Blend pool on Parallax | [`CDHC2RMTMR5YHIXKD4PQZE2DRYJZJDAWEXJLEWRH46TUYNCF7DSERY4P`](https://stellar.expert/explorer/testnet/contract/CDHC2RMTMR5YHIXKD4PQZE2DRYJZJDAWEXJLEWRH46TUYNCF7DSERY4P) |
-| Parallax for this replay | [`CDG7LIWZQ7TGL72LEDFATDGB7HLRLLUBNZCYRAX4YQYJMEC5KB7JGET7`](https://stellar.expert/explorer/testnet/contract/CDG7LIWZQ7TGL72LEDFATDGB7HLRLLUBNZCYRAX4YQYJMEC5KB7JGET7) |
-| Blend pool factory | [`CBBZPECZFEQSTGNU466HDVKKF2Q6JVM3HJ34HG35QPEDXHOUBFZK42E2`](https://stellar.expert/explorer/testnet/contract/CBBZPECZFEQSTGNU466HDVKKF2Q6JVM3HJ34HG35QPEDXHOUBFZK42E2) |
-| Blend backstop | [`CBYJAA6WNOIECAOPGFEANRPFQO22G2ZU5EDMIM3CLRHP5GNR3ETGPKDB`](https://stellar.expert/explorer/testnet/contract/CBYJAA6WNOIECAOPGFEANRPFQO22G2ZU5EDMIM3CLRHP5GNR3ETGPKDB) |
+| Blend pool on `thin_dex` alone | [`CDPQNVKMPQXSWJUKT7RXKFG534NCIN3AERF5XR2MJQTIS5MTRI7RKSYI`](https://stellar.expert/explorer/testnet/contract/CDPQNVKMPQXSWJUKT7RXKFG534NCIN3AERF5XR2MJQTIS5MTRI7RKSYI) |
+| Blend pool on Parallax | [`CBLFJCRKLOLLLPZAUZOCJO5X5DBNRT7OFCXYJF2HQABWSIC4B4LNLQD3`](https://stellar.expert/explorer/testnet/contract/CBLFJCRKLOLLLPZAUZOCJO5X5DBNRT7OFCXYJF2HQABWSIC4B4LNLQD3) |
+| Parallax for this replay | [`CA2P6ULWMWITYE7LNDPDRUQSXNSDPGXBVJYYUDFNK3RFVCLYAVV6POOV`](https://stellar.expert/explorer/testnet/contract/CA2P6ULWMWITYE7LNDPDRUQSXNSDPGXBVJYYUDFNK3RFVCLYAVV6POOV) |
+| Blend pool factory | [`CC67GHF4YJFEEJZTFW3WYQQ4SMKJCKVKMNWWBXQFJSWJLACF3I2GBBPG`](https://stellar.expert/explorer/testnet/contract/CC67GHF4YJFEEJZTFW3WYQQ4SMKJCKVKMNWWBXQFJSWJLACF3I2GBBPG) |
+| Blend backstop | [`CCP3IBNKFGZNE5PS4QB25MBHBXLH5QDOEOGMPXH42Q2C6CMDYCVHCHR4`](https://stellar.expert/explorer/testnet/contract/CCP3IBNKFGZNE5PS4QB25MBHBXLH5QDOEOGMPXH42Q2C6CMDYCVHCHR4) |
 
 | Step | Result |
 |---|---|
-| All three feeds report DUSTRY at $1.06 and DUSDC at $1 | [tx](https://stellar.expert/explorer/testnet/tx/2b59d167bb73548e38192f2d71237b2dabec96232fbb46cadae10c85f1322472) |
-| Parallax stores a $1.06 baseline for DUSTRY | [tx](https://stellar.expert/explorer/testnet/tx/748f94d03a44261e6501b92c6730ce1307efd542ca18c96b072a37f58745b857) |
-| Blend's backstop and pool factory are deployed | [tx](https://stellar.expert/explorer/testnet/tx/60ad916005039a3f54f895e44ac55cbd3199613eeec40e97b5ba5e03d38a9a84) |
-| Blend pool on thin_dex alone is created and switched on | [tx](https://stellar.expert/explorer/testnet/tx/9134816d212fce0b165b8596d8bace32466d4046b4106f406d80c6ef9f6e2c52) |
-| Blend pool on Parallax is created and switched on | [tx](https://stellar.expert/explorer/testnet/tx/e637d78a2ffa612ca878b456daae16b85617ecc78cb1fb74c643a12134ceaaa7) |
-| Lenders put 1,000,000 DUSDC in each pool | [tx](https://stellar.expert/explorer/testnet/tx/3954d38d20deb912f8c3713ed57550fc1cd2b0fa0a881c3da844db71a921a77a) |
-| The attacker posts 12,500 DUSTRY (about $13,250) in each pool | [tx](https://stellar.expert/explorer/testnet/tx/d5c492c83e787fad6bb24eaa5166110e3ec328d8549266b45b5a3b93fc069742) |
-| thin_dex reports DUSTRY at $107 | [tx](https://stellar.expert/explorer/testnet/tx/b4981fed0b377d419c359461afbe7226339dc979e6a847d1f2da746aac45725b) |
-| Blend pool on one feed: the attacker borrows 950,000 DUSDC | [tx](https://stellar.expert/explorer/testnet/tx/7d1f9ccf175316038d51ad7c2c26656006fd8fe03afb7dda9d2110ea5bd38f5b) |
-| Parallax drops thin_dex as an outlier and answers $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/29993483d4b02a4f0fd91d0060a14d420262b23e32899e32a5b267ec89eaac65) |
-| Blend pool on Parallax: the same borrow is refused | Blend error 1205, health check failed (refused in simulation, no transaction) |
-| Blend pool on Parallax: an honest 9,000 DUSDC loan goes through | [tx](https://stellar.expert/explorer/testnet/tx/331387f902402291a7a11f22147ef1ee17fa23acbaa1ded794ce0ac0b812bf08) |
-| Two of three feeds now say $107 | [tx](https://stellar.expert/explorer/testnet/tx/b01f50e1ae85518282e0c41524e2ba2ab79536d66c0d9e4d53474d6bb3b541c4) |
-| Parallax refuses: a 100x jump from the $1.06 baseline | [tx](https://stellar.expert/explorer/testnet/tx/ad2229d0e29d7e92834c8d89c1175ee9ca7a502d79a712993be5fc5ec59e2ee3) |
-| Blend pool on Parallax stops borrowing while there's no price | Result: trap (no transaction) |
-| Repaying still works without a price: 1,000 DUSDC repaid | [tx](https://stellar.expert/explorer/testnet/tx/212a02e19af5ccee448ed77be72ff562ad1ebbb84e16f997c92ee2d5300f8386) |
+| All three feeds report DUSTRY at $1.06 and DUSDC at $1 | [tx](https://stellar.expert/explorer/testnet/tx/976a5a06574cb964e94c335c60eb6a54f9cc0a824b76b151ec2398643601bad9) |
+| Parallax stores a $1.06 baseline for DUSTRY | [tx](https://stellar.expert/explorer/testnet/tx/d12c6b56c9994ce737cb64ccbaa5aaee0893cdfcf010f5ac4e45aa74dc99511d) |
+| Blend's backstop and pool factory are deployed | [tx](https://stellar.expert/explorer/testnet/tx/d69acca894118f9986b10622276357fadafbc86487e0c0a406ff3ad1f9c0223c) |
+| Blend pool on thin_dex alone is created and switched on | [tx](https://stellar.expert/explorer/testnet/tx/13d723ea5f687d1fa752a0ee4c1b03a923cc968cb163d8c07f547bedd89e266a) |
+| Blend pool on Parallax is created and switched on | [tx](https://stellar.expert/explorer/testnet/tx/fcdc6b63a461ec7911526ed0e02e21d47fc6db30ea62a8a1d7b360a6e2f65d76) |
+| Lenders put 1,000,000 DUSDC in each pool | [tx](https://stellar.expert/explorer/testnet/tx/33673cbdec0f89a1321e8a55d36dc1c845496586b55f79d3865520d995f544bb) |
+| The attacker posts 12,500 DUSTRY (about $13,250) in each pool | [tx](https://stellar.expert/explorer/testnet/tx/166d3f0a840e0c15447706762ea26d4aff2724a60534dea31728616f08d9fca4) |
+| thin_dex reports DUSTRY at $107 | [tx](https://stellar.expert/explorer/testnet/tx/47d1b72b4cf37323f201c86ed1f92ce02f6ab5b20e007bae76590e51bf84317d) |
+| Blend pool on one feed: the attacker borrows 950,000 DUSDC | [tx](https://stellar.expert/explorer/testnet/tx/ee4f93a0358c3d9387f2c1a04c4b66884ad212536e506bc0354a256fd0460a31) |
+| Parallax drops thin_dex as an outlier and answers $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/7d56c265a29796f8f20f9722c3ec6b8392d1cb645a63ece1fb4234529fb680ef) |
+| Blend pool on Parallax: the same borrow is refused | The transaction fails: Blend error 1205, health check failed [tx](https://stellar.expert/explorer/testnet/tx/55e988b41c17d7f99620b0d3e0b2ac29640e03cb79007abe234cb26a4529c1c7) |
+| Blend pool on Parallax: an honest 9,000 DUSDC loan goes through | [tx](https://stellar.expert/explorer/testnet/tx/fb8b5537206fe0beca95c47ad69dec55c384fef95a3f363cb3ae306804e62b77) |
+| Two of three feeds now say $107 | [tx](https://stellar.expert/explorer/testnet/tx/dc1f2a91308b80a6a6558b0df7dd23df256cc84da8ab81facce51a1ae8088b8a) |
+| Parallax refuses: a 100x jump from the $1.06 baseline | [tx](https://stellar.expert/explorer/testnet/tx/488d4ec2c9320446148b77b5da3c10262bec2bff29ce7b7038c7459e38e0f166) |
+| Blend pool on Parallax stops borrowing while there's no price | The transaction fails: Blend can't value the loan [tx](https://stellar.expert/explorer/testnet/tx/952e90ba3352f88f0944c8976101ab45a2c274ac2d44e367dea6b848c9a049d7) |
+| Repaying still works without a price: 1,000 DUSDC repaid | [tx](https://stellar.expert/explorer/testnet/tx/bdf1c45f72f59289c80a8dee85aab60270e1fc5c20bf34942dd1291879110e82) |
+| Two patient feeds say $1.25, the third still says $1.06 | [tx](https://stellar.expert/explorer/testnet/tx/32a4eae65065c814be8474ad7fa4a3352d9ba2c937bf3c78982e1960635c25c0) |
+| Parallax won't store $1.25 as its new baseline | The transaction fails: NotUnanimous, error 13 [tx](https://stellar.expert/explorer/testnet/tx/7dd7dd55bb37e9fc4860c1307b28516f96f2913e83e325764662a9404b54072a) |
 
 ## Use it from a pool
 
