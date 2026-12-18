@@ -265,7 +265,8 @@ app/              The web app (React + Vite): overview, Be the liar, live feeds,
                   attack replay, integration guide and mainnet pool checker, docs.
 scripts/          Testnet deploy and attack replay.
 deployments/      testnet.json, written by the deploy script.
-docs/             Oracle addresses and where each was checked.
+docs/             Oracle addresses, checks log, demo film notes, screenshots
+                  and the product design.
 ```
 
 | Document | What's in it |
@@ -279,6 +280,7 @@ docs/             Oracle addresses and where each was checked.
 | [`docs/oracles.md`](docs/oracles.md) | Oracle contract addresses on testnet and mainnet, with sources |
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | Dated checks with links to each run and transaction |
 | [`docs/DEMO.md`](docs/DEMO.md) | The demo film, shot by shot. [Watch it on YouTube](https://youtu.be/vlDoqe1BPMQ) |
+| [`docs/design/`](docs/design/README.md) | The product design: every page on desktop and phone, and the visual system, with mock data |
 
 ### What's live and what's demo
 
