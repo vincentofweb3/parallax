@@ -66,6 +66,7 @@ The dated list of checks is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 | It builds and its tests pass | [CI](https://github.com/vincentofweb3/parallax/actions/workflows/ci.yml): fmt, clippy, 52 guard tests, 5 arena tests, 1 mock test, 53 client tests, 4 keeper tests, typecheck and build |
 | The guard on testnet runs the code in this repo | `stellar contract fetch` of `CAWSKR…WKOK` and `stellar contract build` of this repo both give SHA-256 `e07a2918…7b6b16`, the hash in [`deployments/testnet.json`](deployments/testnet.json). CI compares every build with it ([commands](docs/VERIFICATION.md#2026-12-21)) |
 | The client matches the contract | [`interface.test.ts`](packages/parallax-js/test/interface.test.ts) checks every call the client makes, byte for byte, against the compiled contract's own interface, and decodes every result and event it can return. CI fails if the committed interface stops matching the build |
+| The client you install is built from this repo | The [release file](https://github.com/vincentofweb3/parallax/releases/tag/client-v0.1.0) carries a GitHub build attestation naming the `Release client` workflow, commit `6d7e3a0` and [run 50848447585](https://github.com/vincentofweb3/parallax/actions/runs/50848447585). Check it with `gh attestation verify parallax-oracle-client-0.1.0.tgz --repo vincentofweb3/parallax` |
 | The deploys are reproducible | [Deploy to testnet](https://github.com/vincentofweb3/parallax/actions/workflows/deploy-testnet.yml) and [Blend replay on testnet](https://github.com/vincentofweb3/parallax/actions/workflows/blend-testnet.yml) run from a fresh throwaway key; every address is in [`deployments/testnet.json`](deployments/testnet.json) |
 
 What is **not** proven: there is no third-party audit, nothing is on mainnet,
@@ -449,7 +450,12 @@ stellar contract invoke --id <POOL_FACTORY> --source <you> --network testnet -- 
   --backstop_take_rate 1000000 --max_positions 4 --min_collateral 0
 ```
 
-From Rust, call it with any SEP-40 client. From TypeScript:
+From Rust, call it with any SEP-40 client. From TypeScript, install the client
+from its [GitHub release](https://github.com/vincentofweb3/parallax/releases/tag/client-v0.1.0) (it isn't on npm yet):
+
+```bash
+npm install https://github.com/vincentofweb3/parallax/releases/download/client-v0.1.0/parallax-oracle-client-0.1.0.tgz
+```
 
 ```ts
 import { ParallaxClient, TESTNET, stellarAsset } from "@parallax-oracle/client";

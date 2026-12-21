@@ -19,7 +19,8 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Added
 
-- The client is released on GitHub: `Release client`, a workflow run by hand,
+- The client is released on GitHub as
+  [client-v0.1.0](https://github.com/vincentofweb3/parallax/releases/tag/client-v0.1.0): `Release client`, a workflow run by hand,
   builds and tests it, signs the packed file with a GitHub build attestation
   and attaches it to a release, so it installs with `npm install <release
   file URL>`. The package also has a README, the licence and links back to
