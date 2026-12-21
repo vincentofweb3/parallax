@@ -64,6 +64,10 @@ const FAQ = [
     "Blend's aggregator reads one source for each token and compares each update with the one before, so a price can be walked up in small steps. Parallax compares several sources with each other, and its memory only moves when all of them agree.",
   ],
   [
+    "How is it different from XOXNO's price aggregator?",
+    "XOXNO Lending checks its prices too: where a token has two sources they must agree, and each token has a price band set by its governance. Parallax measures a lie against the last price every source agreed on instead, so it follows the market without anyone moving it, and a majority can't change it. XOXNO's aggregator is part of its own protocol; Parallax is a SEP-40 oracle any pool can point at.",
+  ],
+  [
     "Who controls it?",
     "An admin can add a token, and can propose changes to settings or feeds, which wait 24 hours in public before they apply. There is no way to set a price or swap the contract's code.",
   ],

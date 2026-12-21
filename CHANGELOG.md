@@ -19,6 +19,9 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Added
 
+- The README's comparison now covers XOXNO Lending's price aggregator, next
+  to Blend's oracle-aggregator, with each point linked to the line of XOXNO's
+  code that shows it. The landing page FAQ has the short version.
 - The client is tested against the compiled contract's interface
   (`contracts/parallax/interface.*`, written by `npm run contracts:interface`):
   every call it makes is encoded byte for byte as the contract's spec encodes

@@ -174,22 +174,33 @@ using the wasm Blend publishes (`contracts/parallax/src/test/blend.rs`, and on
 testnet by `scripts/blend-testnet.sh`). In both, the pool on one feed is
 drained and the pool on Parallax refuses the same borrow.
 
-### How it compares to Blend's oracle-aggregator
+### How it compares
 
-Blend publishes an [oracle-aggregator](https://github.com/blend-capital/oracle-aggregator)
-that pools can put in front of an oracle. It is the closest thing to Parallax,
-and it is a different design:
+Two contracts on Stellar already check a price before a pool acts on it:
+Blend's [oracle-aggregator](https://github.com/blend-capital/oracle-aggregator)
+and the price aggregator inside [XOXNO Lending](https://github.com/XOXNO/rs-lending-xlm).
+Each takes a different approach from Parallax:
 
-| | Blend oracle-aggregator | Parallax |
-|---|---|---|
-| Sources per asset | One | Two to eight, from different oracle networks |
-| How a pushed price is caught | Compares each update with the one before (`max_dev`) | Drops it as an outlier against the median, then checks the jump from the last price every source agreed on |
-| A price walked up over several updates | Each step can pass | The baseline doesn't move while any source disagrees, so the total move is capped at 20% |
-| Stale data | One `max_age` per asset | Its own limit for each source |
-| Status | Called an example, unaudited | Hackathon software, internal review only |
+| | Blend's oracle-aggregator | XOXNO's price aggregator | Parallax |
+|---|---|---|---|
+| What it is | An example contract a Blend pool can put in front of an oracle | The price contract of XOXNO Lending, live on mainnet. It has [its own interface](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/contracts/price-aggregator/src/lib.rs#L71-L90), not SEP-40, so a Blend pool can't call it | A SEP-40 oracle any pool can point at |
+| Sources per asset | One | [One or two](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/contracts/price-aggregator/src/engine.rs#L510-L550) | Two to eight, from different oracle networks |
+| One source pushed | Caught only if one update moves more than `max_dev` from the one before | With two sources, [they disagree, so there's no price](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/contracts/price-aggregator/src/engine.rs#L149-L175). With one, only the fixed price band below limits it | With three or more, outvoted: the others still give the price. With two, there's no price |
+| Every source pushed together | Each step can pass | [Accepted at their midpoint](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/contracts/price-aggregator/src/engine.rs#L426-L466) if they're within the asset's tolerance ([1.5% to 25%](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/common/src/constants/shared.rs#L51-L60)) and inside its fixed price band | Refused beyond 20% of the last price every source agreed on. If they all keep lying, that price follows by at most 20% every five minutes |
+| What it holds the price to | The previous update | A minimum and maximum price per asset, set by its owner. With one source the band can be [at most about ±10% wide](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/common/src/oracle/observation.rs#L28) | The last price every source agreed on. It follows the market when they all agree, and stays put while any disagrees |
+| Other checks | One `max_age` per asset | Needs [a smoothed (TWAP) source](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/contracts/price-aggregator/src/validation.rs#L57-L66), and two sources [declared independent](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/contracts/price-aggregator/src/validation.rs#L68-L95). Prices LP tokens | Its own staleness limit for each source |
+| Who can change it | Its admin can add assets; existing ones can't be changed | Its owner, XOXNO's governance behind a timelock, can [change any setting and upgrade the code](https://github.com/XOXNO/rs-lending-xlm/blob/661779436652d652ae5e674b25bb73cc1d1dbad0/contracts/price-aggregator/src/lib.rs#L108-L139) | Every change except adding an asset waits 24 hours in public. No upgrade function |
+| Status | Called an example, unaudited | Part of a protocol with an [outside audit](https://github.com/XOXNO/rs-lending-xlm#audits) (Runtime Verification, November 2026) | Hackathon software, internal review only |
 
 The February attack got past a check of the first kind: each update was
-compared only with the one before.
+compared only with the one before. XOXNO's aggregator would have stopped it
+too, with a second source or a narrow band. The difference is what a lie is
+measured against. XOXNO uses a band its governance sets and has to move when
+the market really moves. Parallax uses the last price every source agreed on,
+which follows the market without anyone setting it and doesn't move while
+any source disagrees. XOXNO checks things Parallax doesn't: a smoothed
+source, that its two sources are independent, and LP-token prices. XOXNO details are from its code at
+commit `6617794`.
 
 ## How a read works
 
