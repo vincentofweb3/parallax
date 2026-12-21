@@ -17,6 +17,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev": "npm run dev -w app",
     "keeper": "npm run start -w services/keeper",
+    "check:errors": "node --test scripts/check-errors.test.mjs && node scripts/check-errors.mjs",
     "contracts:test": "cargo test --workspace",
     "contracts:build": "stellar contract build --out-dir wasm"
   },

@@ -142,7 +142,8 @@ Addresses and where each one was checked are in [`docs/oracles.md`](docs/oracles
 1 NotInitialized, 2 InvalidConfig, 3 InvalidSources, 4 AssetExists,
 5 UnknownAsset, 6 ChangePending, 7 NothingPending, 8 TooEarly,
 9 PriceUnavailable, 10 BaselineTooRecent, 11 InvalidParams, 12 TooManyAssets,
-13 NotUnanimous.
+13 NotUnanimous. [`docs/ERRORS.md`](docs/ERRORS.md) says what raises each one,
+when, and what to do. A pool reading prices never sees them.
 
 ### Who can call what
 

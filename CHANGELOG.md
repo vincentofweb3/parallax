@@ -19,6 +19,12 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Added
 
+- Every error code is made to happen once, through the public client, in
+  `contracts/parallax/src/test/errors.rs`. That found code 1, `NotInitialized`,
+  untested until now. [`docs/ERRORS.md`](docs/ERRORS.md) says what raises each
+  code and what to do, and `npm run check:errors` (in CI) fails if the
+  contract, its test, the client and the doc stop listing the same codes. The
+  idea comes from Sub-Rosa's error registry.
 - *Be the liar*: attack Parallax yourself on testnet, with no wallet
   (`contracts/arena`, `scripts/arena-testnet.sh`, `#/liar`).
 - *Check a pool* reads mainnet pools, names the oracle behind them, and shows
