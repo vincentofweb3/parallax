@@ -103,11 +103,11 @@ if (price) {
   showPaused(VERDICT_TEXT[report.verdict]);   // e.g. "Refused: the sources disagree"
 }`,
     steps: [
-      ["Add the client", "It lives in packages/parallax-js in the repo: npm install, then import @parallax-oracle/client."],
+      ["Add the client", "npm install the file from its GitHub release (client-v0.1.0, link in the README), then import @parallax-oracle/client."],
       ["Read with simulated calls", "Reads cost nothing and sign nothing. No wallet needed."],
       ["Explain refusals", "check() returns each source's price, age and status, so the UI can say exactly why."],
     ],
-    caveat: "The client is not published to npm yet. Until it is, use it from the repo as a workspace package.",
+    caveat: "The client isn't on npm yet. Its GitHub release is built and signed by GitHub Actions, so you can check it came from the repo.",
   },
   {
     title: "AI agent",

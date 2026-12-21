@@ -62,10 +62,15 @@ answer is `None`.
 [`contracts/mini-lend`](https://github.com/vincentofweb3/parallax/blob/main/contracts/mini-lend/src/lib.rs)
 does this in a few lines.
 
-The repo also has a typed TypeScript client with the guard's logic ported line
-for line, in
-[`packages/parallax-js`](https://github.com/vincentofweb3/parallax/tree/main/packages/parallax-js).
-It isn't on npm yet.
+There's also a typed TypeScript client, `@parallax-oracle/client`, with the
+guard's logic ported line for line
+([`packages/parallax-js`](https://github.com/vincentofweb3/parallax/tree/main/packages/parallax-js)).
+It isn't on npm yet; install it from its
+[GitHub release](https://github.com/vincentofweb3/parallax/releases/tag/client-v0.1.0), which GitHub Actions built and signed:
+
+```bash
+npm install https://github.com/vincentofweb3/parallax/releases/download/client-v0.1.0/parallax-oracle-client-0.1.0.tgz
+```
 
 ## What `check` says
 
