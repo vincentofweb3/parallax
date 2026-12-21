@@ -19,6 +19,9 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Added
 
+- The client is ready for npm: a README for its npm page, the licence, links
+  back to this repo, and a publish workflow, run by hand, that publishes with
+  npm provenance.
 - `SKILL.md` now names the guard on testnet and the assets it covers, and
   shows a read with the Stellar CLI and with `@stellar/stellar-sdk`, both
   run against that guard. The client isn't on npm, so the skill no longer

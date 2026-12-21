@@ -1,0 +1,32 @@
+name: Publish client to npm
+
+# Run by hand only. Publishes packages/parallax-js as @parallax-oracle/client
+# with npm provenance, which links the package on npm to this commit and run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Stop if this version is already on npm
+        run: |
+          name=$(jq -r .name packages/parallax-js/package.json)
+          version=$(jq -r .version packages/parallax-js/package.json)
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "::error::$name@$version is already on npm. Raise the version first."
+            exit 1
+          fi
+      - run: npm publish -w packages/parallax-js
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
