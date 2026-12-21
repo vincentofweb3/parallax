@@ -19,6 +19,10 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Added
 
+- `SKILL.md` now names the guard on testnet and the assets it covers, and
+  shows a read with the Stellar CLI and with `@stellar/stellar-sdk`, both
+  run against that guard. The client isn't on npm, so the skill no longer
+  starts with it. It also lists the verdicts and reading statuses.
 - The README's comparison now covers XOXNO Lending's price aggregator, next
   to Blend's oracle-aggregator, with each point linked to the line of XOXNO's
   code that shows it. The landing page FAQ has the short version.
