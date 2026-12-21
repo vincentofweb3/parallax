@@ -1,8 +1,26 @@
 {
   "name": "@parallax-oracle/client",
   "version": "0.1.0",
-  "description": "Typed client for the Parallax price guard contract on Stellar.",
+  "description": "Typed client for Parallax, a SEP-40 price guard on Stellar that gives a price only when several oracles agree.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vincentofweb3/parallax.git",
+    "directory": "packages/parallax-js"
+  },
+  "homepage": "https://github.com/vincentofweb3/parallax/tree/main/packages/parallax-js#readme",
+  "bugs": {
+    "url": "https://github.com/vincentofweb3/parallax/issues"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "oracle",
+    "sep-40",
+    "price-feed",
+    "defi",
+    "lending"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -15,10 +33,19 @@
   "files": [
     "dist"
   ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",
