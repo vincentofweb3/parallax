@@ -26,6 +26,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 stellar contract build --out-dir wasm
 cargo test -p arena -- --ignored   # needs the build above
+npm run contracts:interface        # then commit contracts/parallax/interface.*
 npm run build -w packages/parallax-js
 npm run typecheck
 npm test

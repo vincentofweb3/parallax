@@ -19,7 +19,8 @@
     "keeper": "npm run start -w services/keeper",
     "check:errors": "node --test scripts/check-errors.test.mjs && node scripts/check-errors.mjs",
     "contracts:test": "cargo test --workspace",
-    "contracts:build": "stellar contract build --out-dir wasm"
+    "contracts:build": "stellar contract build --out-dir wasm",
+    "contracts:interface": "stellar contract info interface --wasm wasm/parallax.wasm --output xdr-base64 > contracts/parallax/interface.b64 && stellar contract info interface --wasm wasm/parallax.wasm --output json-formatted > contracts/parallax/interface.json"
   },
   "overrides": {
     "semver": "^7.8.6"

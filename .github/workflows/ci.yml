@@ -29,6 +29,19 @@ jobs:
         uses: stellar/stellar-cli@v30.0.1
       - name: Build wasm
         run: stellar contract build --out-dir wasm
+      - name: The committed interface matches the contract
+        run: |
+          npm run contracts:interface
+          git diff --exit-code -- contracts/parallax/interface.b64 contracts/parallax/interface.json
+      - name: Compare the build with the guard on testnet
+        run: |
+          built=$(sha256sum wasm/parallax.wasm | cut -d' ' -f1)
+          deployed=$(jq -r .wasmHashes.parallax deployments/testnet.json)
+          if [ "$built" = "$deployed" ]; then
+            echo "::notice::The guard on testnet runs this exact build: $built"
+          else
+            echo "::warning::This build ($built) is not the guard on testnet ($deployed). Redeploy to run it there."
+          fi
       - name: Test the arena on the compiled contracts
         run: cargo test -p arena -- --ignored
       - uses: actions/upload-artifact@v7

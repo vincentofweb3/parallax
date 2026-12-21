@@ -264,7 +264,7 @@ baseline. An integrating team should alert on a source that stays stale.
 | `cargo clippy --all-targets -- -D warnings` | Clean |
 | `cargo test --workspace` | 52 guard, math, Blend and error-code tests, 4 arena tests and the mock oracle's test pass |
 | `cargo test -p arena -- --ignored` | The arena's test on the compiled contracts passes |
-| `npm test` | 26 client and 4 keeper tests pass |
+| `npm test` | 53 client and 4 keeper tests pass |
 | `npm run typecheck` | No errors |
 | `npm audit` | 0 vulnerabilities, with `semver` pinned to a fixed version through `overrides` (GHSA-rfgr-cjwv-66j6, pulled in by the wallet package) |
 | Secret scan of the full git history (Stellar secret seeds, private keys, API keys) | Nothing found |

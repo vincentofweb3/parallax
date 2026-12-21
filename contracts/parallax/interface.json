@@ -1,0 +1,1147 @@
+[
+  {
+    "function_v0": {
+      "doc": "SEP-40: the asset prices are quoted in.",
+      "name": "base",
+      "inputs": [],
+      "outputs": [
+        {
+          "udt": {
+            "name": "Asset"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "",
+      "name": "admin",
+      "inputs": [],
+      "outputs": [
+        "address"
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "Everything `lastprice` would decide, with every source's reading and\\nwhy it was used or ignored. Emits nothing.",
+      "name": "check",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "udt": {
+            "name": "Report"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "SEP-40: the price at `timestamp`. Parallax keeps no price history, so\\nit answers only for the latest checkpoint's timestamp.",
+      "name": "price",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        },
+        {
+          "doc": "",
+          "name": "timestamp",
+          "type": "u64"
+        }
+      ],
+      "outputs": [
+        {
+          "option": {
+            "value_type": {
+              "udt": {
+                "name": "PriceData"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "SEP-40: every asset Parallax guards.",
+      "name": "assets",
+      "inputs": [],
+      "outputs": [
+        {
+          "vec": {
+            "element_type": {
+              "udt": {
+                "name": "Asset"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "Drop the pending change.",
+      "name": "cancel",
+      "inputs": [],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "",
+      "name": "config",
+      "inputs": [],
+      "outputs": [
+        {
+          "udt": {
+            "name": "Config"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "SEP-40: the last `records` prices. Parallax keeps no history, so this\\nreturns at most the current guarded price.",
+      "name": "prices",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        },
+        {
+          "doc": "",
+          "name": "records",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        {
+          "option": {
+            "value_type": {
+              "vec": {
+                "element_type": {
+                  "udt": {
+                    "name": "PriceData"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "Apply the pending change once its time has come. Anyone may call it.",
+      "name": "execute",
+      "inputs": [],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "",
+      "name": "pending",
+      "inputs": [],
+      "outputs": [
+        {
+          "option": {
+            "value_type": {
+              "udt": {
+                "name": "Pending"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "Propose a change. It can be executed by anyone once the timelock has\\npassed, and cancelled by the admin until then. One at a time.",
+      "name": "propose",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "change",
+          "type": {
+            "udt": {
+              "name": "Change"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "u64"
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "The sources configured for `asset`.",
+      "name": "sources",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "vec": {
+            "element_type": {
+              "udt": {
+                "name": "Source"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "",
+      "name": "baseline",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "option": {
+            "value_type": {
+              "udt": {
+                "name": "PriceData"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "SEP-40: decimals of every price Parallax returns.",
+      "name": "decimals",
+      "inputs": [],
+      "outputs": [
+        "u32"
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "",
+      "name": "timelock",
+      "inputs": [],
+      "outputs": [
+        "u64"
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "Start guarding a new asset. Takes effect at once, because no pool can\\nbe relying on an asset Parallax did not price before. Changing an\\nexisting asset's sources goes through the timelock.",
+      "name": "add_asset",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        },
+        {
+          "doc": "",
+          "name": "sources",
+          "type": {
+            "vec": {
+              "element_type": {
+                "udt": {
+                  "name": "Source"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "SEP-40: the guarded price, or `None` when Parallax refuses.\\n\\nThis is the call a Blend pool makes. A refusal emits a `refused`\\nevent, and each ignored outlier an `outlier` event.",
+      "name": "lastprice",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "option": {
+            "value_type": {
+              "udt": {
+                "name": "PriceData"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "Store the current agreed price as the baseline for `asset`. Anyone\\nmay call this, at most once per `resolution` seconds per asset.\\n\\nEvery configured source must be fresh and agree. A majority is enough\\nto price an asset within `max_jump_bps` of the baseline, but not to\\nmove the baseline itself, so sources pushed together can't walk it up\\nwhile one honest source disagrees or is missing.\\n\\nWhile the previous baseline is fresh, the new one may move at most\\n`max_jump_bps` from it. A baseline older than `baseline_max_age` is\\nreplaced outright.",
+      "name": "checkpoint",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "udt": {
+            "name": "PriceData"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "SEP-40: seconds between baseline checkpoints.",
+      "name": "resolution",
+      "inputs": [],
+      "outputs": [
+        "u32"
+      ]
+    }
+  },
+  {
+    "function_v0": {
+      "doc": "Set up the guard.\\n\\n- `admin` may add assets and propose changes; changes wait `timelock`\\nseconds before anyone can execute them.\\n- `base`, `decimals` and `resolution` are what SEP-40 callers see.",
+      "name": "__constructor",
+      "inputs": [
+        {
+          "doc": "",
+          "name": "admin",
+          "type": "address"
+        },
+        {
+          "doc": "",
+          "name": "base",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        },
+        {
+          "doc": "",
+          "name": "decimals",
+          "type": "u32"
+        },
+        {
+          "doc": "",
+          "name": "resolution",
+          "type": "u32"
+        },
+        {
+          "doc": "",
+          "name": "timelock",
+          "type": "u64"
+        },
+        {
+          "doc": "",
+          "name": "config",
+          "type": {
+            "udt": {
+              "name": "Config"
+            }
+          }
+        }
+      ],
+      "outputs": []
+    }
+  },
+  {
+    "udt_union_v0": {
+      "doc": "Where a source price comes from. Each variant is one oracle family's own\\nread interface; Parallax normalises all of them to SEP-40.",
+      "lib": "",
+      "name": "Feed",
+      "cases": [
+        {
+          "tuple_v0": {
+            "doc": "A SEP-40 oracle (Reflector, a RedStone SEP-40 contract, Chainlink's\\nSEP-40 adapter...) and the asset as *that oracle* names it.",
+            "name": "Sep40",
+            "type": [
+              "address",
+              {
+                "udt": {
+                  "name": "Asset"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tuple_v0": {
+            "doc": "A Chainlink Data Feeds proxy and the feed's 32-byte `data_id`.",
+            "name": "Chainlink",
+            "type": [
+              "address",
+              {
+                "bytes_n": {
+                  "n": 32
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tuple_v0": {
+            "doc": "A RedStone price adapter and its feed id (for example `\"BTC\"`).",
+            "name": "RedStone",
+            "type": [
+              "address",
+              "string"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "udt_union_v0": {
+      "doc": "SEP-40 asset identifier.",
+      "lib": "",
+      "name": "Asset",
+      "cases": [
+        {
+          "tuple_v0": {
+            "doc": "A Stellar token, by its contract address (what Blend pools pass).",
+            "name": "Stellar",
+            "type": [
+              "address"
+            ]
+          }
+        },
+        {
+          "tuple_v0": {
+            "doc": "Any other asset, by ticker (for example `BTC`).",
+            "name": "Other",
+            "type": [
+              "symbol"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "udt_union_v0": {
+      "doc": "A settings change that waits out the timelock.",
+      "lib": "",
+      "name": "Change",
+      "cases": [
+        {
+          "tuple_v0": {
+            "doc": "",
+            "name": "Config",
+            "type": [
+              {
+                "udt": {
+                  "name": "Config"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tuple_v0": {
+            "doc": "",
+            "name": "Sources",
+            "type": [
+              {
+                "udt": {
+                  "name": "Asset"
+                }
+              },
+              {
+                "vec": {
+                  "element_type": {
+                    "udt": {
+                      "name": "Source"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tuple_v0": {
+            "doc": "",
+            "name": "RemoveAsset",
+            "type": [
+              {
+                "udt": {
+                  "name": "Asset"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tuple_v0": {
+            "doc": "",
+            "name": "Admin",
+            "type": [
+              "address"
+            ]
+          }
+        },
+        {
+          "tuple_v0": {
+            "doc": "",
+            "name": "Timelock",
+            "type": [
+              "u64"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "udt_struct_v0": {
+      "doc": "Guard thresholds. All of them can be changed only through the timelock.",
+      "lib": "",
+      "name": "Config",
+      "fields": [
+        {
+          "doc": "A baseline older than this many seconds is not used, as long as every\\nsource agrees. While any source dissents, the baseline still binds.",
+          "name": "baseline_max_age",
+          "type": "u64"
+        },
+        {
+          "doc": "A reading older than this many seconds is stale and ignored. At most\\n24 hours.",
+          "name": "max_age",
+          "type": "u64"
+        },
+        {
+          "doc": "The largest move from the stored baseline, in basis points, before\\nParallax refuses. 0 turns the baseline check off.",
+          "name": "max_jump_bps",
+          "type": "u32"
+        },
+        {
+          "doc": "The largest distance from the median, in basis points, that still\\ncounts as agreeing. 200 = 2%.",
+          "name": "max_spread_bps",
+          "type": "u32"
+        },
+        {
+          "doc": "The fewest fresh, agreeing sources needed to answer. At least 2.",
+          "name": "min_quorum",
+          "type": "u32"
+        },
+        {
+          "doc": "",
+          "name": "outlier_policy",
+          "type": {
+            "udt": {
+              "name": "OutlierPolicy"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "udt_struct_v0": {
+      "doc": "Full explanation of a guarded read, returned by `check`.",
+      "lib": "",
+      "name": "Report",
+      "fields": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          }
+        },
+        {
+          "doc": "The baseline compared against (0 when none was used).",
+          "name": "baseline",
+          "type": "i128"
+        },
+        {
+          "doc": "How many fresh sources were dropped as outliers.",
+          "name": "outliers",
+          "type": "u32"
+        },
+        {
+          "doc": "The guarded price (0 unless `verdict` is `Accepted`).",
+          "name": "price",
+          "type": "i128"
+        },
+        {
+          "doc": "",
+          "name": "readings",
+          "type": {
+            "vec": {
+              "element_type": {
+                "udt": {
+                  "name": "Reading"
+                }
+              }
+            }
+          }
+        },
+        {
+          "doc": "How many sources the answer is the median of.",
+          "name": "sources_used",
+          "type": "u32"
+        },
+        {
+          "doc": "Oldest timestamp among the sources used.",
+          "name": "timestamp",
+          "type": "u64"
+        },
+        {
+          "doc": "",
+          "name": "verdict",
+          "type": {
+            "udt": {
+              "name": "Verdict"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "udt_struct_v0": {
+      "doc": "One configured price source for an asset.",
+      "lib": "",
+      "name": "Source",
+      "fields": [
+        {
+          "doc": "Decimals of the price this source returns. For Chainlink this is also\\nthe precision requested from the proxy.",
+          "name": "decimals",
+          "type": "u32"
+        },
+        {
+          "doc": "",
+          "name": "feed",
+          "type": {
+            "udt": {
+              "name": "Feed"
+            }
+          }
+        },
+        {
+          "doc": "Short display name, shown in reports and events (`reflector`).",
+          "name": "label",
+          "type": "symbol"
+        },
+        {
+          "doc": "Longest this source may go without an update, in seconds, or 0 to use\\nthe guard's `max_age`. Push oracles that update on a deviation\\nthreshold (RedStone, Chainlink) only write on a heartbeat while the\\nprice is steady, so their limit follows that heartbeat. At most 24\\nhours, the oldest price a Blend pool accepts.",
+          "name": "max_age",
+          "type": "u64"
+        }
+      ]
+    }
+  },
+  {
+    "udt_struct_v0": {
+      "doc": "A proposed change and the earliest time it can be executed.",
+      "lib": "",
+      "name": "Pending",
+      "fields": [
+        {
+          "doc": "",
+          "name": "change",
+          "type": {
+            "udt": {
+              "name": "Change"
+            }
+          }
+        },
+        {
+          "doc": "",
+          "name": "eta",
+          "type": "u64"
+        }
+      ]
+    }
+  },
+  {
+    "udt_struct_v0": {
+      "doc": "One source's reading, normalised to Parallax's decimals.",
+      "lib": "",
+      "name": "Reading",
+      "fields": [
+        {
+          "doc": "Distance from the median, in basis points (0 when not compared).",
+          "name": "deviation_bps",
+          "type": "u32"
+        },
+        {
+          "doc": "",
+          "name": "label",
+          "type": "symbol"
+        },
+        {
+          "doc": "Normalised price (0 when unavailable).",
+          "name": "price",
+          "type": "i128"
+        },
+        {
+          "doc": "",
+          "name": "status",
+          "type": {
+            "udt": {
+              "name": "ReadStatus"
+            }
+          }
+        },
+        {
+          "doc": "",
+          "name": "timestamp",
+          "type": "u64"
+        }
+      ]
+    }
+  },
+  {
+    "udt_enum_v0": {
+      "doc": "The outcome of a guarded read.",
+      "lib": "",
+      "name": "Verdict",
+      "cases": [
+        {
+          "doc": "A price was returned.",
+          "name": "Accepted",
+          "value": 0
+        },
+        {
+          "doc": "The asset is not configured.",
+          "name": "UnknownAsset",
+          "value": 1
+        },
+        {
+          "doc": "Too few fresh, valid sources.",
+          "name": "NoQuorum",
+          "value": 2
+        },
+        {
+          "doc": "Fresh sources disagree and too few agree with each other.",
+          "name": "Disagreement",
+          "value": 3
+        },
+        {
+          "doc": "The agreed price moved too far from the stored baseline.",
+          "name": "BaselineJump",
+          "value": 4
+        },
+        {
+          "doc": "Not every source agrees, and no baseline is stored to settle it.",
+          "name": "NoBaseline",
+          "value": 5
+        }
+      ]
+    }
+  },
+  {
+    "udt_struct_v0": {
+      "doc": "SEP-40 price record: `price` is scaled by `10^decimals()`, `timestamp`\\nis in Unix seconds.",
+      "lib": "",
+      "name": "PriceData",
+      "fields": [
+        {
+          "doc": "",
+          "name": "price",
+          "type": "i128"
+        },
+        {
+          "doc": "",
+          "name": "timestamp",
+          "type": "u64"
+        }
+      ]
+    }
+  },
+  {
+    "udt_enum_v0": {
+      "doc": "What happened to one source during a read.",
+      "lib": "",
+      "name": "ReadStatus",
+      "cases": [
+        {
+          "doc": "Fresh and within the spread of the median. Used.",
+          "name": "Agrees",
+          "value": 0
+        },
+        {
+          "doc": "Older than `max_age`. Ignored.",
+          "name": "Stale",
+          "value": 1
+        },
+        {
+          "doc": "The call failed or returned nothing. Ignored.",
+          "name": "Unavailable",
+          "value": 2
+        },
+        {
+          "doc": "Zero, negative, overflowing or future-dated. Ignored.",
+          "name": "Invalid",
+          "value": 3
+        },
+        {
+          "doc": "Fresh but too far from the median. Dropped or caused a refusal.",
+          "name": "Outlier",
+          "value": 4
+        }
+      ]
+    }
+  },
+  {
+    "udt_enum_v0": {
+      "doc": "What to do with a fresh source that sits too far from the median.",
+      "lib": "",
+      "name": "OutlierPolicy",
+      "cases": [
+        {
+          "doc": "Ignore it, as long as enough other sources still agree. (Default.)",
+          "name": "Drop",
+          "value": 0
+        },
+        {
+          "doc": "Refuse to answer whenever any fresh source disagrees.",
+          "name": "Refuse",
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "udt_error_enum_v0": {
+      "doc": "",
+      "lib": "",
+      "name": "Error",
+      "cases": [
+        {
+          "doc": "",
+          "name": "NotInitialized",
+          "value": 1
+        },
+        {
+          "doc": "A threshold is out of its allowed range (see `validate_config`).",
+          "name": "InvalidConfig",
+          "value": 2
+        },
+        {
+          "doc": "A source list is empty, too long, or a source failed validation.",
+          "name": "InvalidSources",
+          "value": 3
+        },
+        {
+          "doc": "`add_asset` was called for an asset that already has sources. Use\\n`propose(Change::Sources(..))` to change an existing asset.",
+          "name": "AssetExists",
+          "value": 4
+        },
+        {
+          "doc": "The asset is not configured.",
+          "name": "UnknownAsset",
+          "value": 5
+        },
+        {
+          "doc": "Another change is already waiting in the timelock.",
+          "name": "ChangePending",
+          "value": 6
+        },
+        {
+          "doc": "No change is waiting.",
+          "name": "NothingPending",
+          "value": 7
+        },
+        {
+          "doc": "The timelock has not passed yet.",
+          "name": "TooEarly",
+          "value": 8
+        },
+        {
+          "doc": "The guard refused to give a price, so no baseline can be stored.",
+          "name": "PriceUnavailable",
+          "value": 9
+        },
+        {
+          "doc": "A baseline was stored less than one `resolution` ago.",
+          "name": "BaselineTooRecent",
+          "value": 10
+        },
+        {
+          "doc": "Decimals or resolution out of range.",
+          "name": "InvalidParams",
+          "value": 11
+        },
+        {
+          "doc": "Too many assets configured.",
+          "name": "TooManyAssets",
+          "value": 12
+        },
+        {
+          "doc": "A baseline can only be stored while every source is fresh and agrees.",
+          "name": "NotUnanimous",
+          "value": 13
+        }
+      ]
+    }
+  },
+  {
+    "event_v0": {
+      "doc": "Emitted when a read is refused. A pool that treats a missing price as\\n\"pause\" keeps the transaction, so the event is recorded on chain.",
+      "lib": "",
+      "name": "Refused",
+      "prefix_topics": [
+        "refused"
+      ],
+      "params": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          },
+          "location": "topic_list"
+        },
+        {
+          "doc": "",
+          "name": "verdict",
+          "type": {
+            "udt": {
+              "name": "Verdict"
+            }
+          },
+          "location": "data"
+        },
+        {
+          "doc": "",
+          "name": "fresh",
+          "type": "u32",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "doc": "",
+      "lib": "",
+      "name": "AssetAdded",
+      "prefix_topics": [
+        "asset_added"
+      ],
+      "params": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          },
+          "location": "topic_list"
+        },
+        {
+          "doc": "",
+          "name": "sources",
+          "type": "u32",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "doc": "",
+      "lib": "",
+      "name": "BaselineStored",
+      "prefix_topics": [
+        "baseline"
+      ],
+      "params": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          },
+          "location": "topic_list"
+        },
+        {
+          "doc": "",
+          "name": "price",
+          "type": "i128",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "doc": "",
+      "lib": "",
+      "name": "ChangeExecuted",
+      "prefix_topics": [
+        "executed"
+      ],
+      "params": [
+        {
+          "doc": "",
+          "name": "at",
+          "type": "u64",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "doc": "",
+      "lib": "",
+      "name": "ChangeProposed",
+      "prefix_topics": [
+        "proposed"
+      ],
+      "params": [
+        {
+          "doc": "",
+          "name": "eta",
+          "type": "u64",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "doc": "Emitted when a fresh source was ignored because it sat too far from the\\nmedian, while enough other sources still agreed.",
+      "lib": "",
+      "name": "OutlierDropped",
+      "prefix_topics": [
+        "outlier"
+      ],
+      "params": [
+        {
+          "doc": "",
+          "name": "asset",
+          "type": {
+            "udt": {
+              "name": "Asset"
+            }
+          },
+          "location": "topic_list"
+        },
+        {
+          "doc": "",
+          "name": "label",
+          "type": "symbol",
+          "location": "data"
+        },
+        {
+          "doc": "",
+          "name": "deviation_bps",
+          "type": "u32",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  },
+  {
+    "event_v0": {
+      "doc": "",
+      "lib": "",
+      "name": "ChangeCancelled",
+      "prefix_topics": [
+        "cancelled"
+      ],
+      "params": [
+        {
+          "doc": "",
+          "name": "at",
+          "type": "u64",
+          "location": "data"
+        }
+      ],
+      "data_format": "map"
+    }
+  }
+]
