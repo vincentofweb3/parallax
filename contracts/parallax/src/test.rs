@@ -1244,3 +1244,6 @@ fn replay_stale_feeds_pool_pauses() {
 
 // The same attack against Blend's own pool contracts.
 mod blend;
+
+// Every error code, each made to happen once.
+mod errors;

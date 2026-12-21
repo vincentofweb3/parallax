@@ -19,6 +19,7 @@ stellar contract build --out-dir wasm
 cargo test -p arena -- --ignored # after the build
 npm install
 npm run build && npm run typecheck && npm test
+npm run check:errors             # error codes match everywhere
 npm run dev                      # web app
 ./scripts/deploy-testnet.sh      # testnet only, throwaway key
 ```

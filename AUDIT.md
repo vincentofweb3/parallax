@@ -262,7 +262,7 @@ baseline. An integrating team should alert on a source that stays stale.
 |---|---|
 | `cargo fmt --all -- --check` | Clean |
 | `cargo clippy --all-targets -- -D warnings` | Clean |
-| `cargo test --workspace` | 51 guard, math and Blend tests, 4 arena tests and the mock oracle's test pass |
+| `cargo test --workspace` | 52 guard, math, Blend and error-code tests, 4 arena tests and the mock oracle's test pass |
 | `cargo test -p arena -- --ignored` | The arena's test on the compiled contracts passes |
 | `npm test` | 26 client and 4 keeper tests pass |
 | `npm run typecheck` | No errors |

@@ -29,6 +29,7 @@ cargo test -p arena -- --ignored   # needs the build above
 npm run build -w packages/parallax-js
 npm run typecheck
 npm test
+npm run check:errors   # error codes match in the contract, client and docs
 npm run build -w services/keeper
 npm run build -w app
 ```
