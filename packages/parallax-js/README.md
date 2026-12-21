@@ -9,11 +9,17 @@ price they all agreed on.
 Parallax is hackathon software with an internal review only. It runs on
 testnet; there is no mainnet guard.
 
+It isn't on npm yet. Install it from the
+[GitHub release](https://github.com/vincentofweb3/parallax/releases/tag/client-v0.1.0),
+which GitHub Actions built and signed:
+
 ```bash
-npm install @parallax-oracle/client
+npm install https://github.com/vincentofweb3/parallax/releases/download/client-v0.1.0/parallax-oracle-client-0.1.0.tgz
+gh attestation verify parallax-oracle-client-0.1.0.tgz --repo vincentofweb3/parallax  # optional, on a downloaded copy
 ```
 
-Node 22.12 or later, or any bundler. ESM only.
+You still import it as `@parallax-oracle/client`. Node 22.12 or later, or any
+bundler. ESM only.
 
 ## Read a price
 
