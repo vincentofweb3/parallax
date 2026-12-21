@@ -183,8 +183,10 @@ is deployed or RPC is unreachable, the app shows demo data and says so.
 | Guard contract (`test.rs`) | 39 | `cargo test -p parallax` |
 | Math (`math.rs`) | 5 | `cargo test -p parallax math` |
 | Against Blend's pool wasm (`test/blend.rs`) | 7 | `cargo test -p parallax blend` |
+| Every error code (`test/errors.rs`) | 1, covering all 13 codes | `cargo test -p parallax errors` |
 | Arena | 4, plus 1 on the compiled contracts | `cargo test -p arena`, then `-- --ignored` after a build |
 | Client: guard port, ScVal and sending | 26 | `npm test -w packages/parallax-js` |
+| Client against the compiled contract's interface | 27 | `npm test -w packages/parallax-js interface` |
 | Keeper | 4 | `npm test -w services/keeper` |
 
 What the contract tests cover:

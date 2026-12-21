@@ -16,6 +16,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 stellar contract build --out-dir wasm
+npm run contracts:interface      # after the build; commit the result
 cargo test -p arena -- --ignored # after the build
 npm install
 npm run build && npm run typecheck && npm test

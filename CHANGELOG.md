@@ -19,6 +19,13 @@ All notable changes to Parallax are listed here. Dates are in UTC.
 
 ### Added
 
+- The client is tested against the compiled contract's interface
+  (`contracts/parallax/interface.*`, written by `npm run contracts:interface`):
+  every call it makes is encoded byte for byte as the contract's spec encodes
+  it, and every result, enum, error code and event decodes. CI fails if the
+  committed interface stops matching the build, and notes whether the build is
+  the guard on testnet. It is: both are SHA-256 `e07a2918…`. The idea comes
+  from Sub-Rosa's bindings check.
 - Every error code is made to happen once, through the public client, in
   `contracts/parallax/src/test/errors.rs`. That found code 1, `NotInitialized`,
   untested until now. [`docs/ERRORS.md`](docs/ERRORS.md) says what raises each

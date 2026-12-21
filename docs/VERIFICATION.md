@@ -4,6 +4,25 @@ What was checked, when, and what came out. Times are UTC. Every testnet run
 uses a fresh throwaway key funded by Friendbot. Links open the GitHub Actions
 run or the transaction on stellar.expert, so each line can be checked again.
 
+## 2026-12-21
+
+| Time | Check | Result | Proof |
+|---|---|---|---|
+| 10:12 | The guard on testnet runs this repository's code | `stellar contract fetch` of [`CAWSKR…WKOK`](https://stellar.expert/explorer/testnet/contract/CAWSKRNJEYAIORRKCX6FGCOFMLRUGWFVE54O2T7WR7JVC2HV5E3FWKOK) and `stellar contract build` of commit `4ea9ea4` (Stellar CLI 30.0.1) both have SHA-256 `e07a29183bb6fec053abc9ddc6f9f209e492b6b2370ecad7d762993d3b7b6b16`, the hash in `deployments/testnet.json` | The commands below |
+| 10:12 | The client against the compiled contract's interface | 27 tests pass: every call byte for byte, every result, enum, error code and event. Four deliberate breaks to the client (a field it sends, a field it reads, an enum value, an event field) each made a test fail | `npm test -w packages/parallax-js interface` |
+| 10:03 | Every error code made to happen | All 13 codes, through the public client, in CI | [Run 50776125166](https://github.com/vincentofweb3/parallax/actions/runs/50776125166) |
+
+To check the first line yourself:
+
+```bash
+stellar contract build --out-dir wasm
+sha256sum wasm/parallax.wasm
+stellar contract fetch --id CAWSKRNJEYAIORRKCX6FGCOFMLRUGWFVE54O2T7WR7JVC2HV5E3FWKOK \
+  --rpc-url https://soroban-testnet.stellar.org \
+  --network-passphrase "Test SDF Network ; September 2015" -o live.wasm
+sha256sum live.wasm
+```
+
 ## 2026-12-17
 
 | Time | Check | Result | Proof |

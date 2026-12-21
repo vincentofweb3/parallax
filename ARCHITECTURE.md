@@ -197,7 +197,11 @@ Typed reads and writes through Soroban RPC simulation (`ContractClient`,
 `ParallaxClient`, `MiniLendClient`), ScVal conversion, event decoding, network
 constants, and `guard.ts`, a TypeScript port of the decision logic that the app
 uses for its "what if" simulations and for judging mainnet pools. Tests check the port against the same cases
-as the contract.
+as the contract. `interface.test.ts` holds the hand-written encoding to the
+compiled contract's interface (`contracts/parallax/interface.*`, written by
+`npm run contracts:interface`): every call byte for byte, every result, enum,
+error code and event. CI fails if the committed interface stops matching the
+build.
 
 ## Keeper (`services/keeper`)
 
