@@ -30,13 +30,15 @@ testnet; there is no mainnet guard.
   status, the baseline, and which sources were dropped. Use it to explain a
   refusal. It doesn't change anything.
 
-With the Stellar CLI (a read is only simulated; any account id will do as the
-source, and nothing is signed or sent):
+With the Stellar CLI. Because of `--send=no` the read is only simulated and
+nothing is signed or sent, even when `lastprice` publishes a `refused` or
+`outlier` event (without it, the CLI sends a transaction whenever the
+simulation shows an event). Any valid account id works as the source:
 
 ```bash
-stellar contract invoke --network testnet \
+stellar contract invoke --network testnet --send=no \
   --id CAWSKRNJEYAIORRKCX6FGCOFMLRUGWFVE54O2T7WR7JVC2HV5E3FWKOK \
-  --source-account <any G... address> \
+  --source-account GCHBOQYBIQFTRSCEYQGUQGCMDSJY3RRRD3FYWWLQV7AVA5XE7KXXTGYX \
   -- lastprice --asset '{"Other":"BTC"}'
 # {"price":"451740688149","timestamp":1797847874}  ->  45,174.0688149
 ```
@@ -101,6 +103,10 @@ per asset, and only when every source is fresh and agrees; error
 source stays stale, replace it through `propose`, which waits 24 hours in
 public before it can be executed. The repo's `services/keeper` does the
 checkpoints.
+
+Only the guard's admin can call `propose`, `cancel` and `add_asset`, so don't
+try them on someone else's guard. Anyone may call `execute` once the 24-hour
+timelock has passed, and anyone may call `checkpoint`.
 
 Error codes 1 to 13 are listed in
 [`docs/ERRORS.md`](https://github.com/vincentofweb3/parallax/blob/main/docs/ERRORS.md).
